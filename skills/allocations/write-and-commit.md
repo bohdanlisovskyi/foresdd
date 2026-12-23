@@ -93,8 +93,12 @@ git show --name-only --format= HEAD        # must list exactly <paths>
   Repo-level documents drop the slug (`survey: architecture-map.md`).
 - **Trailers:** `SDD-Stage: <stage>` always; `SDD-Feature: <slug>` for feature documents (omit it
   for repo-level ones). They make `git log --grep "SDD-Feature: checkout-v2"` list a feature's
-  whole document history. Any attribution trailer the host requires goes after them. Git older
-  than 2.32 has no `--trailer`: put the trailers in a second `-m` paragraph instead.
+  whole document history. Any attribution trailer the host requires (e.g. `Co-Authored-By`) goes
+  after them **in the same block, with no blank line between**: git reads only the last paragraph
+  of a message as trailers, so a blank line before `Co-Authored-By` hides every `SDD-*` trailer
+  from `git log --format=%(trailers)` and `git interpret-trailers`. Passing each one with
+  `--trailer` keeps them in one block. Git older than 2.32 has no `--trailer`: put all trailers in
+  one final `-m` paragraph instead. The same rule holds for `SDD-Task` / `SDD-Fix` / `SDD-AC`.
 - **Branch:** document stages commit to the **current** branch, the default branch included.
   `branch_strategy` is an `implement` rule only. A detached HEAD is a guard (§3).
 

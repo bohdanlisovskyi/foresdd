@@ -60,7 +60,15 @@ When `auto_commit: per_task`, commit only this task's files with a message like:
 SDD-Task: T3
 SDD-AC: AC-02
 SDD-AC: AC-04
+Co-Authored-By: <attribution, only if the host requires one>
 ```
+
+The trailers are **one block, the message's last paragraph, with no blank line inside it** — an
+attribution trailer the host requires (`Co-Authored-By`) joins that block instead of starting a new
+paragraph. Git reads only the last paragraph as trailers; a blank line before `Co-Authored-By`
+hides `SDD-Task` / `SDD-AC` from `git log --format=%(trailers)`, which orchestrators read. Prefer
+`git commit -m "<subject>" -m "<body>" --trailer "SDD-Task: T3" --trailer "SDD-AC: AC-02" …`, which
+places them correctly.
 
 One `SDD-AC` trailer per AC the task satisfied; the `SDD-Task` trailer ties the commit to `tasks.json`. The task's status files (its `tasks/<task>.md`, `tasks/tracker.md`, `tasks.json`) are set to `done` **before** the commit and ride **in** it, so the commit that lands the code also records it done. (`per_phase` batches a phase's tasks into one commit; `off` leaves committing to the user but still updates every status file.)
 
