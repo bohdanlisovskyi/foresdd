@@ -12,6 +12,24 @@ The independent review (step 2) probes the feature diff along these dimensions. 
 
 A stage-1 finding means the feature does not yet meet its spec — it blocks ship until fixed or explicitly de-scoped (a spec change with the owner in the loop). A user story or AC that dropped out of the chain is a stage-1 finding even if no line of the diff mentions it.
 
+### Repo scope
+
+When the tasks in `tasks.json` carry a `repo` field, this repository implements only part of the
+feature: the tasks in the file are the ones assigned to it. The in-scope ACs are the ones those tasks
+list in `acs`; the in-scope user stories are the §4 stories with at least one in-scope AC.
+
+- Every other §5 AC is `N/A (other repo)` in every column of the trace, and the record's Scope
+  section lists them by id. The reviewer gets the list in its dispatch prompt and does not report
+  them.
+- Contract fidelity still applies to the whole contract this repo touches: a handler here that
+  breaks the shared `contracts/openapi.yaml` is a finding even when the consuming AC belongs to
+  another repo.
+- Full AC coverage across repositories is checked when the tasks are written (the `tasks`
+  self-check), not here. The `N/A (other repo)` list in the record is what lets a person confirm
+  that every AC landed somewhere.
+- When the file holds tasks for more than one `repo` value, the scope is the whole file, as without
+  the field.
+
 ## Stage 2 — is it good code (quality, usually non-blocking)
 
 - **Conventions.** Matches the repo's patterns for each layer (error handling, wiring, naming, module boundaries).
@@ -29,6 +47,8 @@ Reuse the clean-context discipline from [`../../allocations/critic.md`](../../al
 Review: <scope> — <n> stage-1 · <n> stage-2 (<n> major, <n> minor)
 - **[stage-N · blocker|major|minor] <headline>** — file:line; AC: <id|n/a>; problem: <what>; suggested: <fix>.
 ```
+
+`<scope>` starts with the reviewed range, `<base>..<head short sha>`. `review --reviewer-report` checks that head against `HEAD` before using a report it did not dispatch itself.
 
 The tally line and the severity are what the skill's overview table (step 4) and stage-2 batching (step 5) are built from — keep them exactly as the [`reviewer`](../../../agents/reviewer.md) agent defines them.
 
