@@ -6,6 +6,8 @@ acs: [<AC-NN>]            # the AC(s) traced; empty list for no-spec
 commit: <sha>             # filled after the fix commit lands
 recurrence_of: <none | _fixes/<date>-<short>.md>
 from_review: <none | _review/review-<date>.md#<finding no.>>
+from_verification: <none | <the failing check, e.g. `go test ./internal/quota -run TestLimit`>>
+policy: <ask | auto>
 ---
 
 # Fix: <one-line symptom>
