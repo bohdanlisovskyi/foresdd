@@ -16,6 +16,8 @@ its own artifact, commits it, and prints the exact command to run next.
 - Recipes:
   [adopt foresdd in an existing repo](#adopt-foresdd-in-an-existing-repo) ·
   [new backend feature](#new-backend-feature) ·
+  [hand the delivery half to agents](#hand-the-delivery-half-to-agents) ·
+  [drive foresdd from an orchestrator](#drive-foresdd-from-an-orchestrator) ·
   [update an existing backend feature](#update-an-existing-backend-feature) ·
   [UI feature](#ui-feature) ·
   [bug fix](#bug-fix) ·
@@ -430,6 +432,37 @@ Once `tasks.json` is agreed, one command can carry the feature to a pull request
   question and flags that in the handoff.
 - **Settings:** `deliver` doesn't change your settings. It turns on the auto policies for its own
   run only.
+
+### Drive foresdd from an orchestrator
+
+`deliver` runs the delivery half inside one session. When your own orchestrator (a script, a
+workflow, a CI job) owns the order of tasks, the branch and the push, call the stages one step at a
+time with these flags instead:
+
+```text
+/foresdd:implement order-refunds --task T3                     # one task, then stop
+/foresdd:review order-refunds --policy auto --reviewer-report -  # classify a report you collected
+/foresdd:fix order-refunds --policy auto                       # every open "→ fix" row of the latest review
+/foresdd:fix order-refunds --policy auto --verification -      # or: your failing check output
+/foresdd:ship order-refunds --policy auto --no-push            # changelog + PR text, nothing pushed
+```
+
+| Flag | Skills | What it does |
+|---|---|---|
+| `--task <id>` | `implement` | Runs exactly one task (or its compile-coupled lane) through RED → GREEN → GATE → COMMIT and stops. No questions, no branch, no roadmap edit. Refuses when a dependency isn't `done` or the tree is dirty; reports an already-`done` task as success without changing anything. |
+| `--root <dir>` | `implement`, `review`, `fix`, `ship` | Works on `<dir>` when it is not the working directory: every path, git command and gate command resolves against it. |
+| `--reviewer-report <file\|->` | `review` | You ran the `foresdd:reviewer` agent yourself (for example because the session running `review` has no `Agent` tool) and hand in its report. The record says `reviewer: external`. Under `--policy auto` review fixes nothing: you run `fix` and the next delta review. |
+| `--verification <file\|->` | `fix` | Failing verification output is the bug report. The reproduced failing check is the pin, and it is never edited. |
+| `--no-push` | `ship` | Steps up to the PR text as usual, then no push and no `gh` / `glab` call of any kind. The PR title and body are in the final message. |
+| `repo:` in `tasks.json` | `tasks`, `review` | With a `repos.yaml` (a top-level `repos:` map) at the project root, `tasks` gives every task the repository it belongs to. A review in one repo then traces only the ACs its tasks claim; the rest are `N/A (other repo)`. |
+
+- **How a run ended:** under `--policy auto` or `--task`, the last line of the final message is
+  `SDD-RESULT: done | needs_human | failed — <reason>`. The files on disk (task status, review and
+  fix records) remain the source of truth.
+- **Questions:** none of these runs asks anything. Where a person is needed (a spec change, a task
+  that needs splitting, uncommitted work from an earlier attempt) they stop with `needs_human`.
+- **Never:** no flag lets a run edit a test to make it pass, change an acceptance criterion, merge,
+  or force-push.
 
 ### Update an existing backend feature
 
