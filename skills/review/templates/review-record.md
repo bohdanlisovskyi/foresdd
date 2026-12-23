@@ -6,6 +6,8 @@ previous: <none | review-<date>.md>
 base: <base ref>..<head short sha>
 route: <quick | standard | full>   # from .route (missing → standard, say so)
 gate: <pending | PASS | CHANGES REQUESTED>
+policy: <ask | auto>         # auto = resolved by the rule table in references/auto-policy.md
+round: <0 | N>               # auto only — fix round this record belongs to (file review-<date>-r<N>.md)
 ---
 
 # Review: <slug> — <date>
@@ -33,7 +35,8 @@ whose stage was legitimately skipped for this route is `N/A (<reason>)`, NOT a g
 
 <!-- One row per finding, appended the moment it is resolved. Severity per the reviewer report
 (stage-1 = blocker; stage-2 = major | minor). Resolution = Fix now (→ fix | implement) / Defer
-(spec §8 row: owner + due) / Not an issue (why). -->
+(spec §8 row: owner + due) / Not an issue (why). Under policy auto every resolution carries `(auto)`:
+`Fix now (auto) → fix` / `Defer (auto) → PR reviewer` / `Escalated (auto) — <reason>`. -->
 
 | # | Stage · severity | Headline (the consequence) | file:line | AC | Resolution |
 |---|---|---|---|---|---|

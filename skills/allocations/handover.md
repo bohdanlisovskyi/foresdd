@@ -184,6 +184,7 @@ or are repo-root files (`CONTEXT.md`, `CHANGELOG`). Print them in full in the bl
 | `plan-tests` | `test-plan.md` (or `spec.md` `## Test plan` for XS/S) | `/foresdd:implement <slug>` |
 | `implement` | the committed diff (code + tests) + `tasks/tracker.md` / `tasks.json` statuses (+ `docs/roadmap.md` `Status: building`) | `/foresdd:review <slug>` |
 | `review` | `_review/review-<date>.md` (committed; + `spec.md` when a finding was deferred) | `/foresdd:ship <slug>` (PASS) · `/foresdd:fix <slug>` per localized finding / `/foresdd:implement <slug>` per task-sized one, then `/foresdd:review <slug>` (delta) (CHANGES, no `/clear`) |
+| `deliver` | whatever its stages wrote: the implement diff + `tasks/tracker.md`, `_review/review-*.md`, `changelog.md` + the PR | **Done**: PR URL (merging is your call) · on a stop: the stage's clearing command, then `/foresdd:deliver <slug>` (resumes there) |
 | `ship` | `docs/features/<slug>/changelog.md` (+ the root `CHANGELOG.md` entry when that file exists) + `docs/roadmap.md` (each committed before the PR) + the PR | **Done** — PR URL (or the command); merge is your call |
 | `config` | `.claude/sdd.local.md` (the settings file itself is gitignored — the `.gitignore` patch is the only thing to commit) | resume your backbone stage — e.g. `/foresdd:specify <slug>` |
 | `tshirt-size` | `.size` + `.route` | resume — e.g. `/foresdd:specify <slug>` |

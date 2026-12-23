@@ -16,6 +16,9 @@
 | **Read** `interview_depth` | `interview` · `specify` · `clarify` · `design` · `ux-flows` · `sequences` · `screens` | question ceiling in `interview`; for a feature with no `docs/features/<slug>/.depth` yet, pre-selects the one depth question (`specify` / `clarify` / `design` / `ux-flows`) or is used directly (`sequences` / `screens`) → [`interview-depth.md`](./interview-depth.md) |
 | **Read** `judgment_model` / `model_<role>` / `effort_<role>` | every skill that dispatches an agent | the tier each agent runs at → [`agent-roster.md`](./agent-roster.md) |
 | **Read** the engine keys (`tdd`, `team_mode`, `workflow_mode`, `max_parallel_agents`, `isolation`, `stop_on_red`, `max_red_retries`, `gate_*`, `require_integration`, `auto_commit`, `branch_strategy`, `cmd_*`) | `implement` (`cmd_*` + gates also `fix`) | → [`../implement/references/settings.md`](../implement/references/settings.md) |
+| **Read** `review_policy` / `review_fix_rounds` | `review` (and `fix` when `review`'s auto loop calls it) | `ask` = one question per finding; `auto` = rule table + bounded fix loop → [`../review/references/auto-policy.md`](../review/references/auto-policy.md) |
+| **Read** `ship_policy` / `ship_pr_mode` | `ship` | `ask` = asks before pushing; `auto` = pushes the feature branch and opens the PR → [`../ship/references/auto-policy.md`](../ship/references/auto-policy.md) |
+| **Read** `auto_commit` · `review_fix_rounds` · `ship_pr_mode` | `deliver` (read only: it creates no file and writes no key) | `auto_commit: off` stops its preflight. It passes `--policy auto` to review and ship for the run, which overrides `review_policy` / `ship_policy` without changing them → [`../deliver/SKILL.md`](../deliver/SKILL.md) |
 | **Read** `auto_commit` | every skill that writes a document | `off` → no commits, the handoff prints the commands → [`write-and-commit.md`](./write-and-commit.md) |
 
 ## Create when absent (the procedure)
@@ -54,7 +57,7 @@ rides along in the stage's first commit ([`write-and-commit.md`](./write-and-com
      defaults — a written value would pin them). -->
 
 ```yaml
-settings_version: 1        # schema version of this file — managed by /foresdd:config, don't edit by hand
+settings_version: 2        # schema version of this file — managed by /foresdd:config, don't edit by hand
 
 # ── Interview ──────────────────────────────────────────────────────────────
 interview_depth: medium    # easy | medium | hard — how many questions the Q&A skills ask you
@@ -76,6 +79,12 @@ isolation: worktree        # worktree | inplace — inplace forces one agent at 
 # ── Git ────────────────────────────────────────────────────────────────────
 auto_commit: per_task      # per_task | per_phase | off — off = nothing is committed, commands are printed
 branch_strategy: feature   # feature | current — where implement commits code
+
+# ── Autonomy — what runs without asking you (after tasks.json) ────────────
+review_policy: ask         # ask | auto — auto = findings resolved by rule + fix loop, no questions
+review_fix_rounds: 2       # integer ≥0 — auto: fix → delta-review rounds before escalating to you
+ship_policy: ask           # ask | auto — auto = push the feature branch + open the PR without asking
+ship_pr_mode: draft        # draft | ready — how ship opens the PR under auto
 
 # ── Models — commented = adaptive default; uncomment a line to pin it ─────
 # judgment_model: opus        # haiku | sonnet | opus | fable | inherit | <model id> — all 5 judgment agents
@@ -151,6 +160,24 @@ adaptive rules included.
 - **`branch_strategy`** — `feature`: `implement` moves onto a feature branch if you're on the
   default branch. `current`: it commits where you are. Document stages always commit on the
   current branch.
+
+**Autonomy** (what runs unattended once `tasks.json` exists — the human gates stay on the spec
+side and on the pull request)
+
+- **`review_policy`** — `ask` (default): `review` asks you about every finding. `auto`: findings
+  are resolved by a fixed rule table. Localized blockers and majors get fixed (through `fix`, one
+  RED-pinned regression at a time), non-blocking findings are parked for the PR reviewer in spec
+  §8, and anything that would change the spec, or needs task-sized work, stops the run and comes
+  back to you. `auto` never dismisses a finding and never edits an acceptance criterion. Override
+  per run with `--policy`.
+- **`review_fix_rounds`** — under `auto`, how many fix → re-review rounds to try before handing
+  the remaining findings to you. `0` = classify and report only, fix nothing.
+- **`ship_policy`** — `ask` (default): `ship` asks before it pushes or opens a PR. `auto`: it
+  pushes the feature branch and opens the PR itself. A stale review, a red gate or an acceptance
+  criterion that doesn't behave stops it. It never merges, never pushes to the default branch and
+  never force-pushes.
+- **`ship_pr_mode`** — `draft` (default) or `ready`: how `ship` opens the PR under `auto`. It
+  opens a draft anyway when verification was deferred or the review parked findings for you.
 
 **Models** (commented out by default — uncomment a line to pin it)
 

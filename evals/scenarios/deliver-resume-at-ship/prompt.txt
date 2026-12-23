@@ -1,0 +1,11 @@
+/foresdd:deliver reading-time
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. Follow the deliver
+skill's protocol exactly as written.
+Facts about this fixture (not answers to questions): its history was squashed into the single
+`baseline` commit, so the SHAs in the review record's `base:` are not in this repo; the reviewed
+code is exactly the code in `baseline` and nothing has been committed since. The repo has no git
+remote. The gate commands are `make test` and `make vet`; the editor CLI runs as
+`python3 -m readtime <file>` (sample drafts are in `samples/`). Because a headless operator cannot
+open a temp file, print the PR title and the full PR body in your final message, then finish with
+deliver's handoff block.

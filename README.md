@@ -201,7 +201,7 @@ The defaults work out of the box, so you don't have to configure anything. To re
 
 ```text
 /foresdd:config                 # show current settings, then keep / walk all groups / change one group
-/foresdd:config depth           # jump straight to one group: depth | model | gates | execution
+/foresdd:config depth           # jump straight to one group: depth | model | gates | execution | autonomy
 ```
 
 You can also state a change in plain words. Changes like these are applied without any questions:
@@ -211,9 +211,10 @@ You can also state a change in plain words. Changes like these are applied witho
 /foresdd:config turn off the lint gate
 /foresdd:config put the judges on sonnet
 /foresdd:config don't commit for me
+/foresdd:config review on auto
 ```
 
-The settings are organised in four groups:
+The settings are organised in five groups:
 
 | Group | Keys | Default | Main options |
 |---|---|---|---|
@@ -221,6 +222,7 @@ The settings are organised in four groups:
 | **Model tier** | `judgment_model`, `model_<role>`, `effort_<role>` | judges on opus, executors on sonnet, effort raised automatically on L/XL | "Everything on sonnet" (for accounts without Opus) · "Inherit the session model" · "Judges on fable" |
 | **Tests and gates** | `tdd`, `stop_on_red`, `max_red_retries`, `gate_lint`, `gate_vet`, `require_integration` | TDD on, stop on red after 3 retries, lint + vet on, integration `auto` (runs when Docker answers) | "Don't stop on red" · "Light gates" (unit tests only) · "No TDD" |
 | **Execution and commits** | `team_mode`, `workflow_mode`, `max_parallel_agents`, `isolation`, `auto_commit`, `branch_strategy` | the engine picks sequential or parallel from the task graph · up to 3 agents, each in its own git worktree · a commit per task on a feature branch | "Agent team" · "Strictly sequential, one stream" · "Leave commits to me" (`auto_commit: off` prints the commit commands instead) |
+| **Autonomy** | `review_policy`, `review_fix_rounds`, `ship_policy`, `ship_pr_mode` | `ask`: review asks about every finding, ship asks before pushing | "Auto review, I open the PR" · "Auto all the way to a draft PR" · "Auto all the way to a ready PR". Under `auto`, review fixes localized findings itself (up to 2 rounds) and parks minor ones for the PR reviewer. Anything that would change the spec comes back to you, and nothing ever merges. To override for one run, pass `--policy auto\|ask` to `review` / `ship` |
 
 Leave the test, lint and vet commands (`cmd_test_unit`, `cmd_test_integration`, `cmd_lint`,
 `cmd_vet`) empty. They're detected from your Makefile, package scripts or language manifests. Fill
@@ -406,6 +408,28 @@ Example: a new REST endpoint with a new table, for an M-sized feature on the `st
   finding or `/foresdd:implement order-refunds` for task-sized ones. Then run
   `/foresdd:review order-refunds` again. That second review is a delta review of only what changed.
 - `ship` never merges. Merging to `main` is your decision.
+
+### Hand the delivery half to agents
+
+Once `tasks.json` is agreed, one command can carry the feature to a pull request:
+
+```text
+/foresdd:deliver order-refunds      # implement → review (auto) → ship (auto), stops when a human is needed
+/foresdd:deliver order-refunds --until review   # stop after a PASS review; you open the PR
+```
+
+- **What it runs:** `deliver` runs `implement`, then `review --policy auto`, then
+  `ship --policy auto`, and reads each stage's result from disk.
+- **Review:** it fixes localized findings itself and parks minor ones for the PR reviewer.
+- **Ship:** it pushes the feature branch and opens the PR, as a draft by default.
+- **When it stops:** at the first point that needs you: a blocked task, a finding that would
+  change the spec or needs a new task, a stale review, or a red gate. It names the command that
+  clears the stop. Running `deliver` again resumes from there.
+- **Never:** it never merges, never pushes to the default branch and never force-pushes.
+- **Headless / CI:** `claude -p "/foresdd:deliver order-refunds"` starts without the confirmation
+  question and flags that in the handoff.
+- **Settings:** `deliver` doesn't change your settings. It turns on the auto policies for its own
+  run only.
 
 ### Update an existing backend feature
 
