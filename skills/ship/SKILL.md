@@ -9,7 +9,8 @@ description: >
   {slug}", "changelog for {slug}", "prepare {slug} for merge", "/foresdd:ship {slug}". Re-runs the
   gate, runs the app/feature to confirm the spec's outcomes for real (not just green tests),
   drafts a changelog + PR body that link spec/ AC/ADRs, and proposes the PR command for whatever
-  forge the repo uses. Never auto-merges to main.
+  forge the repo uses — or, under `--policy auto` / `ship_policy: auto`, pushes the feature branch
+  and opens the PR itself (draft by default), stopping instead of guessing. Never auto-merges to main.
 ---
 
 # Skill: ship
@@ -25,11 +26,14 @@ The implementer (drives) + the reviewer who signed off in `review`.
 ## Inputs
 
 - `<slug>` — feature slug.
+- `--policy ask|auto` — optional; overrides `ship_policy` in `.claude/sdd.local.md` (default `ask`). `auto` answers every question below by a fixed rule — stale review, red gate or a failed AC spot-check **stop**; otherwise it pushes the feature branch and opens the PR as `ship_pr_mode` (default `draft`) → [`./references/auto-policy.md`](./references/auto-policy.md). Never inferred; `auto` never implies `--skip-review`.
 - **Gate (hard refuse):** the latest `docs/features/<slug>/_review/review-*.md` has `gate: PASS`. No record → «run `/foresdd:review <slug>` first»; latest is `CHANGES REQUESTED` → «the Fix-now findings are still open — run the fixes, then `/foresdd:review <slug>` (delta)». Either way emit the **Blocked** handoff.
   - **Explicit override only.** The user may say «ship without review» / pass `--skip-review` (e.g. a hotfix). Then proceed, but put «⚠ shipped without a PASS review» in *Needs your attention*, the changelog's operational notes and the PR body's Verification section. Never infer the override.
 - Read: `spec.md` (what to claim in the changelog), Accepted `adr/` (decisions worth recording), the latest `_review/review-*.md` and any `_fixes/*.md` (linked from the PR), `.route` / `.size`, the feature's commits (the `SDD-Task` / `SDD-Fix` history).
 
 ## Protocol
+
+Under policy `auto`, every `AskUserQuestion` below is replaced by its row in [`./references/auto-policy.md`](./references/auto-policy.md) §Each question, answered; the steps themselves are unchanged.
 
 0. **Staleness check — is the review still about this code?** Compare the PASS record's `base:` head SHA with `HEAD`: `git log <review head>..HEAD -- . ':!docs/'`. Commits that touch code after the review → one `AskUserQuestion`: **Delta review first (Recommended)** — stop with the Blocked handoff naming `/foresdd:review <slug>` (it runs delta mode on just those commits) / **Ship anyway** — list the unreviewed commits in *Needs your attention* and the PR body's Verification section. Only `docs/` commits after the review (records, spec §8 rows) → not stale, continue silently.
 1. **Final verification — does it actually work.** Re-run the detected gate (unit + integration where available + lint + vet). Then **run the feature for real** against its acceptance criteria — not just "tests pass": start the app / hit the endpoint / exercise the flow and observe the spec's outcomes (e.g. the default-on read returns defaults; an invalid value is rejected). Concretely: **spot-check at least 3 of the most critical §5 AC outcomes** (fewer only if the spec has fewer; scale the count with the feature's breadth), and for each name the AC id + the behaviour actually observed — «AC-03: posted the same apply twice → one discount row» — so the verification is checkable, not a vibe. If the app can't be run here (no runtime, no Docker), say so explicitly and record what was verified vs deferred — never claim verified-working when only tests compiled.
@@ -47,7 +51,7 @@ The implementer (drives) + the reviewer who signed off in `review`.
 - The latest review record is `PASS` and not stale — or the override / the unreviewed commits are stated in the handoff and the PR.
 - The gate was re-run and the feature was exercised against its AC (or the deferral was stated explicitly with the reason).
 - `docs/features/<slug>/changelog.md` exists, linking spec + ADRs; the root `CHANGELOG.md` got one entry when it exists; both (and the roadmap update) are committed on the feature branch before the PR.
-- A PR body is prepared and the user chose push / draft / print in one question; the PR URL (or the commands) is in the handoff (work on a feature branch; main untouched).
+- A PR body is prepared and the user chose push / draft / print in one question (under `auto`: the rule chose, the forced-draft reasons and the «Decided unattended» block are in the PR body); the PR URL (or the commands) is in the handoff (work on a feature branch; main untouched).
 - The run-the-feature verification (real run against the ACs, not just green tests) is this skill's **structural self-check** ([`../allocations/self-check.md`](../allocations/self-check.md)); its result is reported in the handoff.
 
 ## Anti-patterns
@@ -59,10 +63,12 @@ The implementer (drives) + the reviewer who signed off in `review`.
 - **Forgetting the migration/rollback note** when the change includes one — the deployer needs it.
 - **Shipping on a stale review.** A PASS from before the last code commit reviewed different code — run a delta review or say plainly what went unreviewed.
 - **Creating a root `CHANGELOG.md` the repo never had.** Follow the project's conventions; the per-feature note is always enough.
+- **`auto` shipping what a human would have stopped.** Under the auto policy a stale review, a red gate or an AC that doesn't behave is a stop, never a judgment call → [`./references/auto-policy.md`](./references/auto-policy.md).
 - **Opening a second PR for the same branch.** Check for an existing one first and update its body.
 
 ## References & template
 
+- [`./references/auto-policy.md`](./references/auto-policy.md) — the `auto` policy: each question answered, the forced-draft rules, the «Decided unattended» PR block.
 - [`./templates/changelog.md`](./templates/changelog.md) — changelog / KB-note scaffold.
 - [`./templates/pr-body.md`](./templates/pr-body.md) — PR description scaffold.
 - [`../implement/references/command-detection.md`](../implement/references/command-detection.md) — how the step-1 gate commands are resolved.

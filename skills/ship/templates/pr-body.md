@@ -25,6 +25,14 @@
 - Fixes since review / during the feature: <`_fixes/<date>-<short>.md` — one line each>, or none.
 - <only when applicable: ⚠ shipped without a PASS review — <reason> · ⚠ unreviewed commits after the review: <sha list>>
 
+<!-- only when review or ship ran under policy auto — see skills/ship/references/auto-policy.md -->
+### Decided unattended
+
+- review: policy auto · <rounds>/<review_fix_rounds> fix rounds · records: <review-<date>.md, -r1.md …>
+- auto-fixed: <#n headline (fix record `_fixes/<…>.md`)>, or none.
+- deferred to you (PR reviewer, before merge): <#n headline → spec §8>, or none.
+- shipped as draft because: <reason> (only when forced)
+
 ## Tasks (SDD-Task / SDD-Fix trailers)
 
 <the per-task and fix commits — `git log --grep 'SDD-Task\|SDD-Fix'`>

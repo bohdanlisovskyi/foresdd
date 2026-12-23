@@ -6,12 +6,12 @@ agents: []
 description: >
   Use to create and tune the per-project settings file `.claude/sdd.local.md` — the one place that
   decides how deeply the pipeline interviews you, which model tier its judgment agents run at, how
-  strict the TDD gates are, and how tasks execute and commit. Triggers on "config", "settings",
+  strict the TDD gates are, how tasks execute and commit, and how much of review/ship runs unattended. Triggers on "config", "settings",
   "configure sdd", "tune the pipeline", "change the judgment model", "set the interview depth",
   "/foresdd:config", "/foresdd:config depth" (any one group by name, or a direct «set interview depth
   to hard»). Creates the file with documented defaults FIRST (so you have a working config before
   answering anything), shows the current settings as a short table (group → current → default or
-  custom), then either applies a targeted change to just the group you named, or asks the four
+  custom), then either applies a targeted change to just the group you named, or asks the five
   grouped questions (or just one group you pick), and patches only the keys you confirm —
   preserving your comments, key order and unknown keys. Never touches the pipeline's artifacts; the settings file is gitignored, only the
   .gitignore patch is committed.
@@ -51,7 +51,7 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
 
 2. **Read the current state and show it as one table.** One row per decision group plus two
    housekeeping rows, in this order: Interview depth · Model tier · Tests and gates · Execution and
-   commits · Commands · Other keys. Columns: **Group** · **Current** · **Status**.
+   commits · Autonomy · Commands · Other keys. Columns: **Group** · **Current** · **Status**.
    - *Current* is the **option label** the group matches in [`./references/interview.md`](./references/interview.md)
      (e.g. «Full gates, stop on red»), followed by the key(s) that make it so in backticks only when
      they differ from the defaults. A group that matches no option reads `custom:` plus the odd
@@ -79,16 +79,16 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
      valid set) and ask that group's question. If even the group is unclear, fall through to the fork.
 
    **Otherwise, one forking question** per [`../allocations/style.md`](../allocations/style.md):
-   «Keep defaults» / «Walk the four questions» / «Change one group». «Keep defaults» (or «Keep
+   «Keep defaults» / «Walk the five questions» / «Change one group». «Keep defaults» (or «Keep
    as is» on a repeat run) → skip to step 6 and print the handoff; the file is already on disk
    and working, so this is a legitimate exit, not an abort. «Change one group» → one follow-up
-   question with the four groups as options (each showing its current value from the step-2
-   table), then only that group's question.
+   question with the groups as options (each showing its current value from the step-2
+   table — Execution and Autonomy share one option, since a question holds at most four), then only that group's question(s).
 
-4. **Ask the grouped questions — all four in three `AskUserQuestion` calls, or only the targeted group.** Questions are grouped by
-   **decision**, not by key — a person tunes «how strict are the gates», not `gate_vet`. The four:
-   model tier · strictness and gates · execution and commits · interview depth.
-   Together they cover **20 of the 24 setting keys** (`settings_version` is meta and never asked). The four `cmd_*` keys are **not
+4. **Ask the grouped questions — all five in three `AskUserQuestion` calls, or only the targeted group.** Questions are grouped by
+   **decision**, not by key — a person tunes «how strict are the gates», not `gate_vet`. The five:
+   model tier · strictness and gates · execution and commits · interview depth · autonomy.
+   Together they cover **24 of the 28 setting keys** (`settings_version` is meta and never asked). The four `cmd_*` keys are **not
    asked**: empty means the detection cascade reads the repo's own Makefile / package scripts /
    manifests, which is the better answer than a pinned command that rots. Verbatim wording, the
    options, and the question → keys map → [`./references/interview.md`](./references/interview.md).
@@ -102,7 +102,9 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
    commented-out side),
    and **separately** list what was **derived rather than asked** — the model / `effort_*` keys left
    on their adaptive defaults, and the `cmd_*` keys left empty for autodetect. A value the user did
-   not choose must never read as if they had. On a targeted run, the groups that weren't touched get
+   not choose must never read as if they had. Turning on an `auto` policy also prints one line
+   naming what will now run without asking (e.g. «review fixes + a draft PR open on their own;
+   merging stays yours»). On a targeted run, the groups that weren't touched get
    one line («unchanged: model tier, execution and commits, interview depth») instead of a derived
    list. A key written straight from a key=value or plain-words request is marked `(set directly)`.
    When the change takes effect matters, say it: for example, `interview_depth` applies only to
@@ -140,7 +142,7 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
   nothing still ends up better off than before the run.
 - **Regenerating the file from the template** because a key looked stale. That is how a
   hand-written comment or a hand-added key disappears. Patch key by key.
-- **Walking all four groups for a one-key change.** «Set depth to hard» is a decision already
+- **Walking all five groups for a one-key change.** «Set depth to hard» is a decision already
   made. Write it, show `old → new`, done.
 - **Re-bundling a targeted edit.** Writing `gate_lint: false` alone leaves the group as
   `custom: gate_lint false`. Don't "complete" it into the «Light gates» preset.
@@ -153,7 +155,7 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
 ## References
 
 - [`../allocations/settings-file.md`](../allocations/settings-file.md) — the canonical template, procedure and key semantics.
-- [`./references/interview.md`](./references/interview.md) — the four questions verbatim, the question → keys map, and the group aliases for targeted runs.
+- [`./references/interview.md`](./references/interview.md) — the five questions verbatim, the question → keys map, and the group aliases for targeted runs.
 - [`../allocations/style.md`](../allocations/style.md) — how every question is phrased.
 - [`../allocations/fallbacks.md`](../allocations/fallbacks.md) — what each stage does when a mechanism (`TeamCreate`, `Workflow`, a model tier) is unavailable.
 - [`../allocations/agent-roster.md`](../allocations/agent-roster.md) — what the model tier actually changes.
