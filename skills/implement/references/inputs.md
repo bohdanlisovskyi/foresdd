@@ -58,5 +58,6 @@ A `layer: ui` task (present only when `sad.md` frontmatter `target_surfaces` dec
 
 ## Repo state
 
-- Note the current branch. If `branch_strategy: feature` and the repo is on its default branch, create/switch to a feature branch before any commit (see [`settings.md`](./settings.md)).
+- With `--root <dir>`, "the repo" below is `<dir>`, and every path and git command resolves against it ([`../../allocations/repo-root.md`](../../allocations/repo-root.md)).
+- Note the current branch. If `branch_strategy: feature` and the repo is on its default branch, create/switch to a feature branch before any commit (see [`settings.md`](./settings.md)). Under `--task` the branch is never created or switched: the default branch, a detached HEAD or a merge in progress stops the run ([`tdd-loop.md`](./tdd-loop.md) §Single-task run).
 - Do not touch unrelated dirty changes — work only the files each task's `files_hint` names.

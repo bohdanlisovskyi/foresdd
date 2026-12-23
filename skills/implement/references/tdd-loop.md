@@ -130,6 +130,53 @@ the lead only fills the gaps. No such tools (newer models without `CLAUDE_CODE_E
 → skip silently ([`../../allocations/fallbacks.md`](../../allocations/fallbacks.md)).
 On any disagreement the three status files win.
 
+## Single-task run (`--task <id>`)
+
+For an orchestrator that owns the order of tasks, the branch and the roadmap, and hands out one
+task at a time. The cycle, the gate, the commit format and the status files are exactly the ones
+above. Only the scope and the interaction change.
+
+**Checks, in order, before anything is written** (each failure ends the run with the Blocked
+handoff and nothing on disk changed):
+
+| # | Check | Fails → |
+|---|---|---|
+| 1 | `<id>` exists in `tasks.json`. | `failed — unknown task <id>` |
+| 2 | The task's `status` is `done`. | Not a failure: report it, change nothing, commit nothing, `SDD-RESULT: done — <id> already done`. |
+| 3 | Every id in its `deps` is `done` **on disk**. | `failed — dep <dep-id> not done` (the caller ran tasks out of order) |
+| 4 | The working tree is clean (`git status --porcelain` empty; gitignored files don't count). | `needs_human — uncommitted changes in <paths>: keep or discard them first`. A half-finished earlier attempt is never silently built on or thrown away. |
+| 5 | HEAD is a branch, not the default branch, not detached, not mid-merge or rebase. | `needs_human — on <default branch>` / `detached HEAD` / `merge in progress`. `--task` never creates or switches a branch. |
+
+Then the task's own `status`: `todo` → run it; `in_progress` / `review` → reset to `todo` and run
+it (check 4 already proved nothing uncommitted is left); `blocked` → **retry it** — being called
+again is the caller's retry answer, as with `--from deliver`.
+
+**Compile-coupled lane.** When the task shares a compile-coupled lane (a shared contract file in
+`files_hint`) with tasks that are not `done`, it cannot be committed green alone. The run takes the
+whole lane, in dependency order, with one shared gate and one commit, and says so in the banner
+(«T3 is compile-coupled with T4 — running both»). Every task of the lane must pass checks 1–3. An
+ordinary overlapping-`files_hint` lane is **not** widened: those tasks commit separately.
+
+**What the run does not do:** ask anything (no step-7 question; a point where the ladder would ask
+a human sets the task `blocked`, as under `--from deliver`), run in team or workflow mode, create
+or switch branches, edit `docs/roadmap.md`, touch any other task's status, or split the task.
+Escalation step 3 (split) would change the plan, so under `--task` it becomes
+`blocked` / `needs_human — <id> bundles two concerns: <one line>; split suggested`.
+
+**Result line** — the last line of the final message, per
+[`../../allocations/handover.md`](../../allocations/handover.md):
+
+| Outcome | `SDD-RESULT` |
+|---|---|
+| committed | `done — <id> committed <short sha>` |
+| already `done` | `done — <id> already done` |
+| `blocked` on a wrong-AC question or a split | `needs_human — <id>: <reason>` |
+| `blocked` after the ladder (gate still red, rollback done) | `failed — <id>: <step> — <reason>` |
+| a check above failed | the reason from the table |
+
+The status files stay the source of truth: the orchestrator reads `status` from `tasks.json`
+before handing out the next task, never from this line alone.
+
 ## Progress output — what the user sees while it runs
 
 The status files are for the next run; the progress line is for the person watching this one.
