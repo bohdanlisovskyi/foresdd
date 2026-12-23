@@ -1,7 +1,8 @@
 # Ship — the `auto` policy (unattended push + pull request)
 
 > **Reference-only.** Read by [`../SKILL.md`](../SKILL.md) when the resolved policy is `auto`.
-> Under `ask` (the default) nothing here applies: every question in the protocol is asked.
+> Under `ask` (the default) nothing here applies: every question in the protocol is asked. The one
+> exception is §No push, which applies to `--no-push` under either policy.
 
 `auto` lets `ship` go from a PASS review to an **open pull request** without a person answering
 anything. It answers each of the protocol's questions with a fixed rule, and wherever the safe
@@ -41,6 +42,22 @@ below **force draft** whatever the setting says.
 | Step 6: push & open | Push & open / draft / print | Push the feature branch (`git push -u origin <branch>`, no `--force`), then open the PR as `ship_pr_mode`, or as **draft** when forced. |
 | Step 6: manual forge, CLI missing or not authenticated | (prints) | Print the commands + body path and mark the handoff `⚠️`. Not an error. |
 | Step 6: push rejected / PR create fails | (prints the error) | Print the error + the commands, mark `⚠️`. **Never retry with force**, never rebase a pushed branch. |
+
+### No push (`--no-push`)
+
+For a caller that keeps the push credential to itself and pushes only after its own checks. Every
+row above up to step 5 applies unchanged, including the stops and the branch creation in step 4.
+Step 6 is replaced:
+
+- **No remote command at all.** No `git push`, `git fetch`, `git ls-remote`, and no `gh` / `glab`
+  invocation, not even read-only ones like `pr view` or `auth status`. A configured remote and a
+  logged-in CLI change nothing.
+- **The final message carries the PR.** The branch name, the title, the mode the rules above would
+  have chosen (`draft` + the forced-draft reasons, or `ready`), and the full body in one fenced
+  `markdown` block, including the «Decided unattended» block. Nothing about the PR is written into
+  the repo.
+- **No PR link** is added to the roadmap's Shipped row, since no PR exists yet.
+- **Result:** `SDD-RESULT: done — changelog committed, PR text printed (draft|ready)`.
 
 ### When `auto` forces draft
 
