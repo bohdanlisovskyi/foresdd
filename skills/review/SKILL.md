@@ -62,6 +62,7 @@ Tech Lead / a reviewer who did **not** write the code (independence is the point
 - Every finding is resolved (Fix now → fix/implement / deferred with owner + due / dismissed-with-reason); no stage-1 finding is left unexplained. Under `auto`: every resolution came from the rule table and is marked `(auto)`, no finding was dismissed, no AC was edited, and the loop stopped on PASS, an escalation, no progress or the round cap.
 - Every missing optional artifact was checked against its N/A condition: legal skips are `N/A (<reason>)` in the trace, illegal ones are stage-1 findings.
 - A review record exists (from the template) with mode, trace, findings and a `PASS` / `CHANGES REQUESTED` verdict that follows the step-6 rule.
+- Every Defer in the record (human or `(auto)`, with or without `--reviewer-report`) has its `spec.md` §8 row with owner + due + `source: review-<date>.md #<n>`, committed as `review: <slug> spec.md deferred findings`. A record that names a §8 row the spec doesn't have fails this check.
 - The clean-context reviewer pass (the whole skill is a verifier) is this skill's **structural self-check** ([`../allocations/self-check.md`](../allocations/self-check.md)); the verdict is its report.
 
 ## Anti-patterns

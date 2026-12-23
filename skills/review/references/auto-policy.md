@@ -118,7 +118,7 @@ agent, for one) can't dispatch an independent reviewer, so the caller runs the
 
 ```
 caller:  reviewer agent → report
-         review --policy auto --reviewer-report <report>     ← classify, record, verdict; fixes nothing
+         review --policy auto --reviewer-report <report>     ← classify, record (+ spec §8 deferrals), verdict; fixes nothing
          ├─ SDD-RESULT needs_human  → stop, a person decides
          ├─ SDD-RESULT done — PASS  → continue to ship
          └─ SDD-RESULT done — CHANGES REQUESTED: n → fix
@@ -129,8 +129,13 @@ caller:  reviewer agent → report
 
 What changes inside `review` under `--reviewer-report`:
 
-- **No fixing.** The run classifies every finding by the rule table, writes the record and the
-  verdict, commits, and stops. It never invokes `fix`, whatever `review_fix_rounds` says.
+- **No fixing — but every write except a fix still happens.** The run classifies every finding by
+  the rule table, writes the record, writes the spec §8 row for every `Defer (auto)` exactly as
+  [What a «Defer → PR reviewer» writes](#what-a-defer--pr-reviewer-writes) says, sets the verdict,
+  makes both commits of step 7 (the record, then `spec.md deferred findings` when §8 changed), and
+  stops. It never invokes `fix`, whatever `review_fix_rounds` says. «Fixes nothing» is about code
+  only: a record that says `Defer (auto) → PR reviewer` while `spec.md` §8 has no matching row is
+  a broken run.
 - **Rounds still count.** When the latest record is `policy: auto` with `gate: CHANGES REQUESTED`,
   this run is the next round: file `review-<date>-r<N>.md`, `round: <N>`, `previous:` pointing back,
   delta mode. The **no-progress** rule applies against that previous record, and at
@@ -144,6 +149,10 @@ What changes inside `review` under `--reviewer-report`:
 
 - **Verdict** follows step 6 of the skill unchanged. `PASS` = no Fix-now and no Escalate is
   outstanding. Auto-deferrals don't block `PASS`; they are written down and reach the PR.
+- **Commit** follows step 7 of the skill unchanged, on every path (`--reviewer-report` included):
+  the record, then `review: <slug> spec.md deferred findings` when any `Defer (auto)` added a §8
+  row. Before committing, check that every `Defer (auto)` row in the record has its §8 row (same
+  headline, `source: review-<date>.md #<n> (auto)`); a missing row is written, never skipped.
 - **Record frontmatter** adds `policy: auto` and `round: <N>`. Every resolution `auto` made carries
   `(auto)`, so a reader can always tell a rule's decision from a person's.
 - **Handoff.** `PASS` → *Run next* `/foresdd:ship <slug>` (an orchestrator continues there).
