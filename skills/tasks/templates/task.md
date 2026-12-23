@@ -6,6 +6,7 @@ deps: []                # task ids that must finish first
 blocks: []              # task ids waiting on this one — the inverse of `deps` (markdown only)
 acs: ["AC-01"]          # spec §5 acceptance criteria this task satisfies
 files_hint: ["path/or/dir/the/task/touches"]
+# repo: "<repos.yaml key>"   # only when the project has a repos.yaml — then required; files_hint is relative to that repo
 owner: "<owner / TBD lead>"
 estimate: "S"           # S/M/L or hours — how long the work takes
 context_budget: "S"     # what the task costs the executing agent to hold (markdown only).

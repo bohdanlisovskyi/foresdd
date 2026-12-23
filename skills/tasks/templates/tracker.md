@@ -5,6 +5,7 @@
 > Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
 > Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
 > A `blocked` row carries its reason in Step, e.g. `GATE — lint red after 3 retries`.
+> With a `repos.yaml`, add a **Repo** column after **Task** and group the rows by repo.
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
