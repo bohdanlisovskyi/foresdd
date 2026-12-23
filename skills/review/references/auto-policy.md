@@ -118,7 +118,10 @@ unpinnable bug. `review` treats such a return as `Escalated (auto) — spec chan
 - **Handoff.** `PASS` → *Run next* `/foresdd:ship <slug>` (an orchestrator continues there).
   `CHANGES REQUESTED` → *Needs your attention* lists every escalated finding with its reason and
   the command to take it over by hand: `/foresdd:review <slug>` on `ask`, which re-reviews in
-  delta mode. *What I did* adds one line: `auto: <rounds run>/<review_fix_rounds> rounds ·
+  delta mode. **Escalations lead.** When any finding escalated, *Run next* starts with what the
+  escalation needs (`/foresdd:implement <slug>` for task-sized work, the spec edit for a spec
+  change), never with `/foresdd:fix`. The `Fix now (auto)` rows left unfixed in that round come
+  after it, as «then», because a fix made before the human decides can bake in the wrong reading. *What I did* adds one line: `auto: <rounds run>/<review_fix_rounds> rounds ·
   <n> fixed · <n> deferred → PR · <n> escalated`.
 
 ## Anti-patterns

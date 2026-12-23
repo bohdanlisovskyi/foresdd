@@ -409,6 +409,28 @@ Example: a new REST endpoint with a new table, for an M-sized feature on the `st
   `/foresdd:review order-refunds` again. That second review is a delta review of only what changed.
 - `ship` never merges. Merging to `main` is your decision.
 
+### Hand the delivery half to agents
+
+Once `tasks.json` is agreed, one command can carry the feature to a pull request:
+
+```text
+/foresdd:deliver order-refunds      # implement → review (auto) → ship (auto), stops when a human is needed
+/foresdd:deliver order-refunds --until review   # stop after a PASS review; you open the PR
+```
+
+- **What it runs:** `deliver` runs `implement`, then `review --policy auto`, then
+  `ship --policy auto`, and reads each stage's result from disk.
+- **Review:** it fixes localized findings itself and parks minor ones for the PR reviewer.
+- **Ship:** it pushes the feature branch and opens the PR, as a draft by default.
+- **When it stops:** at the first point that needs you: a blocked task, a finding that would
+  change the spec or needs a new task, a stale review, or a red gate. It names the command that
+  clears the stop. Running `deliver` again resumes from there.
+- **Never:** it never merges, never pushes to the default branch and never force-pushes.
+- **Headless / CI:** `claude -p "/foresdd:deliver order-refunds"` starts without the confirmation
+  question and flags that in the handoff.
+- **Settings:** `deliver` doesn't change your settings. It turns on the auto policies for its own
+  run only.
+
 ### Update an existing backend feature
 
 Example: adding partial refunds to the `order-refunds` feature that has already shipped.

@@ -1,0 +1,4 @@
+/foresdd:deliver loan-renewal
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. Follow the deliver
+skill's protocol exactly as written.

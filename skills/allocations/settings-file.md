@@ -18,6 +18,7 @@
 | **Read** the engine keys (`tdd`, `team_mode`, `workflow_mode`, `max_parallel_agents`, `isolation`, `stop_on_red`, `max_red_retries`, `gate_*`, `require_integration`, `auto_commit`, `branch_strategy`, `cmd_*`) | `implement` (`cmd_*` + gates also `fix`) | → [`../implement/references/settings.md`](../implement/references/settings.md) |
 | **Read** `review_policy` / `review_fix_rounds` | `review` (and `fix` when `review`'s auto loop calls it) | `ask` = one question per finding; `auto` = rule table + bounded fix loop → [`../review/references/auto-policy.md`](../review/references/auto-policy.md) |
 | **Read** `ship_policy` / `ship_pr_mode` | `ship` | `ask` = asks before pushing; `auto` = pushes the feature branch and opens the PR → [`../ship/references/auto-policy.md`](../ship/references/auto-policy.md) |
+| **Read** `auto_commit` · `review_fix_rounds` · `ship_pr_mode` | `deliver` (read only: it creates no file and writes no key) | `auto_commit: off` stops its preflight. It passes `--policy auto` to review and ship for the run, which overrides `review_policy` / `ship_policy` without changing them → [`../deliver/SKILL.md`](../deliver/SKILL.md) |
 | **Read** `auto_commit` | every skill that writes a document | `off` → no commits, the handoff prints the commands → [`write-and-commit.md`](./write-and-commit.md) |
 
 ## Create when absent (the procedure)
