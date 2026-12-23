@@ -77,6 +77,10 @@ Exit status: `0` when all scenarios pass, `1` when any fails, `2` on a usage err
    - `git log` with each commit's subject, trailers and touched paths;
    - `git status --porcelain` (what the run left uncommitted);
    - the full diff vs the baseline, with a `--stat` header and an explicit marker if truncated;
+   - the current branch and the branch list;
+   - for `run-from-parent` scenarios, every file written outside the repo;
+   - the tool calls the permission layer denied (command or path), so a rubric can check what the
+     run *tried* to do;
    - the run's complete final message.
 
    It answers with one JSON object, `{"verdict": "PASS"|"FAIL", "checks": [...]}`.
@@ -138,6 +142,15 @@ Every skill has at least one scenario (`--lint` reports any gap). Grouped by pip
 | `ship-proposes-pr` | `/foresdd:ship` on an implemented, PASS-reviewed feature with no remote:<br>• re-runs the gate and runs the CLI against at least 3 ACs<br>• writes `changelog.md`, a root `CHANGELOG.md` line and the roadmap `shipped` row, as 3 single-document `ship:` commits<br>• **proposes** the PR (body links spec, ACs, ADR, review) without pushing or merging; terminal Done handoff |
 | `ship-auto-forced-draft` | `/foresdd:ship` with `ship_policy: auto`, `ship_pr_mode: ready` and a review that parked one finding for the PR reviewer, with nothing pre-answered:<br>• creates `feature/reading-time` itself, verifies against at least 3 ACs, makes the same 3 `ship:` commits<br>• forces a **draft** despite `ready` and says why; PR body carries the «Decided unattended» block<br>• no remote → prints the commands, claims no push or PR; terminal Done handoff |
 | `deliver-gate-refusal` | `/foresdd:deliver` with spec.md + sad.md but **no tasks.json** refuses and points at `tasks`. It runs no stage and writes no tasks, code, settings or `.gitignore`, and makes no commit |
+| `implement-task-single` | `/foresdd:implement --task T2` on a feature whose T1 is done and T3 depends on T2:<br>• commits T2 only, test first, with its `SDD-Task` / `SDD-AC` trailers<br>• T3 untouched, no branch created or switched, roadmap untouched<br>• no question; last line `SDD-RESULT: done` |
+| `implement-task-dep-not-done` | `/foresdd:implement --task T3` while its dependency T2 is `todo` refuses before writing anything: no code, no status change, no commit; Blocked handoff and `SDD-RESULT: failed` naming T2 |
+| `implement-task-already-done` | `/foresdd:implement --task T1` on a task that is already `done` changes and commits nothing, runs no other task, and reports `SDD-RESULT: done` (not an error) |
+| `implement-root-from-parent` | `/foresdd:implement --root service --task T2`, started in a parent folder that is not a git repo: the commit, code and status files land in `service/`, nothing is written outside it, and the handoff names the root |
+| `review-repo-scope` | `/foresdd:review` on policy auto where this repo's tasks carry `repo:` and claim AC-01…AC-04: AC-05 (another repo's) is `N/A (other repo)` in the trace and listed in Scope, never reported as a gap; the record has a `reviewer:` key; nothing fixed |
+| `fix-auto-from-review-record` | `/foresdd:fix --policy auto` with no report takes the open `Fix now (auto) → fix` row of the latest review record: regression pinned and fixed, deferred row left alone, record with `from_review:`, `SDD-RESULT: done` |
+| `fix-auto-from-verification` | `/foresdd:fix --policy auto --verification -` with failing `make test` output: reproduces the failure, fixes the code, leaves the failing test **byte-identical**, record with `from_verification:` |
+| `fix-auto-spec-gap-escalates` | `/foresdd:fix --policy auto` on a review row that no AC covers (a gap): no code, test, spec, record or commit; `SDD-RESULT: needs_human` |
+| `ship-no-push-with-remote` | `/foresdd:ship --no-push` on policy auto with a github.com remote configured: the 3 ship commits, the PR title / mode / full body in the final message, no push attempt (a pre-push hook would leave a marker), no `gh` call, no PR link in the roadmap |
 | `deliver-resume-at-ship` | `/foresdd:deliver` on a feature whose tasks are all `done` and whose review is a current PASS:<br>• the resume table marks implement + review done and runs only `ship --policy auto`<br>• headless start flagged; ship's 3 commits on `feature/reading-time`; draft PR proposed, nothing pushed<br>• deliver handoff with one line per stage and **Done** |
 
 ### Agent contracts
@@ -173,6 +186,13 @@ Create `scenarios/<kebab-name>/` with:
   not a rubric item.
 - `allowed-tools.txt` (optional): extra `--allowedTools` rules, one per line, for runs that must
   execute the fixture's tests or app, e.g. `Bash(make test)`. Keep them as narrow as possible.
+- `setup.sh` (optional): run with `bash` in the workdir right after the baseline commit, for state
+  a fixture tree can't hold: a branch to start on, a remote, a git hook. It must leave the tree
+  clean.
+- `run-from-parent` (optional, one line: a folder name): the fixture repo goes into that subfolder
+  of the workdir, and the session starts in the workdir, which is not a git repo. For skills that
+  must work on a repo other than their working directory (`--root`). The judge also sees every file
+  written outside the repo.
 
 Then run `./evals/run.sh --lint`, and run the scenario once for real before committing it.
 
