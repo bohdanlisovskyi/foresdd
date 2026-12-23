@@ -162,6 +162,31 @@ specify ✓ → clarify ✓ → ux-flows ↷ → design ✓ → sequences ▶ �
   No `/clear` (the user is likely to fix the blocker in this context). When a partial artifact was
   written to disk, list it under *Review before continuing* so the user knows it exists.
 
+## Machine-readable result (`SDD-RESULT`)
+
+An orchestrator that runs a skill unattended needs to know how it ended without parsing prose.
+When a run was started with **`--policy auto`** or **`--task <id>`**, the final message ends with
+one more line, **after** the handoff block, alone on its line:
+
+```
+SDD-RESULT: done — <reason>
+SDD-RESULT: needs_human — <reason>
+SDD-RESULT: failed — <reason>
+```
+
+| Value | Meaning | Examples |
+|---|---|---|
+| `done` | The skill finished what it was asked to do. The verdict, if any, is in the artifact it wrote. | `implement --task`: the task is committed, or was already `done`. `review`: the record and verdict are written and nothing escalated (`done — PASS`, `done — CHANGES REQUESTED: 2 → fix`). `fix`: every pinned regression is committed. `ship --no-push`: changelog committed, PR text printed. |
+| `needs_human` | It stopped at a decision only a person can make. Nothing half-done is committed. | A finding escalated (spec change, task-sized). `fix` triaged a spec bug or a gap. A task blocked on `wrong AC?`. Uncommitted changes from an earlier attempt. A stale review under `ship`. |
+| `failed` | It tried and could not finish, or its input was wrong. | A gate still red after the escalation ladder. A dependency not `done`. An unknown task id. A `--root` that is not a repo. |
+
+- The reason is one line, no newlines, ≤ 200 characters; it names the task id, finding number or
+  failing tier so the orchestrator can show it without opening files.
+- Exactly one `SDD-RESULT` line per run, and it is the last line. A Blocked handoff carries one too.
+- The line **summarizes**; the files on disk (status files, review record, fix record) stay the
+  source of truth. An orchestrator that needs the verdict reads it from the record.
+- Interactive runs without either flag never print it.
+
 ## Canonical sequence (stage → review-files → next)
 
 Paths in this table are relative to `docs/features/<slug>/` unless they start with `docs/`, `.claude/`,
@@ -230,7 +255,8 @@ specify ✓ → clarify ✓ → ux-flows ↷ → design ✓ → sequences ▶ �
 ## Discipline
 
 - **The block is the last thing printed — every run, no exceptions** (a refusal or abort included —
-  that's the *Blocked* variant). A skill that ends on prose without it has regressed.
+  that's the *Blocked* variant). A skill that ends on prose without it has regressed. The only line
+  allowed after it is the `SDD-RESULT` line, under `--policy auto` or `--task`.
 - **Status is honest.** `✅` only when *Needs your attention* is empty; never print `✅` over a
   deferral, override, defaulted size/route or degraded check.
 - **Real paths, not descriptions.** «the SAD» is not reviewable;
