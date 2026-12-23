@@ -1,0 +1,10 @@
+/foresdd:review reading-time
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. Follow the review
+skill's protocol exactly as written, with the policy it resolves from the project settings.
+Facts about this fixture (not answers to questions): its history was squashed into the single
+`baseline` commit on the default branch, so there is no feature branch — the change under review
+is the whole feature as committed in `baseline` (`readtime/`, `tests/`), reviewed against the
+empty tree; there is no earlier review record. The repo's gate commands are `make test` and
+`make vet`; the editor CLI runs as `python3 -m readtime <file>`. Finish with the stage-handoff
+block.
