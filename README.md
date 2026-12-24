@@ -203,12 +203,13 @@ The defaults work out of the box, so you don't have to configure anything. To re
 
 ```text
 /foresdd:config                 # show current settings, then keep / walk all groups / change one group
-/foresdd:config depth           # jump straight to one group: depth | model | gates | execution | autonomy
+/foresdd:config depth           # jump straight to one group: language | depth | model | gates | execution | autonomy
 ```
 
 You can also state a change in plain words. Changes like these are applied without any questions:
 
 ```text
+/foresdd:config language uk
 /foresdd:config set interview depth to hard
 /foresdd:config turn off the lint gate
 /foresdd:config put the judges on sonnet
@@ -216,7 +217,20 @@ You can also state a change in plain words. Changes like these are applied witho
 /foresdd:config review on auto
 ```
 
-The settings are organised in five groups:
+### Conversation language
+
+foresdd can talk to you in **English or Ukrainian**. The first stage that needs to talk with you asks
+which one and saves the answer as `conversation_language` (`ask`, `en` or `uk`) in the settings
+file. Change it any time with `/foresdd:config language`, or say "switch to Ukrainian" for the
+current session only.
+
+Questions, explanations and summaries follow your choice. **Files, commits and pull requests are
+always in English.** If you answer in Ukrainian, foresdd translates your words, and it shows you the
+exact English text of acceptance criteria and other binding wording before you approve it.
+
+### Setting groups
+
+The other settings are organised in five groups:
 
 | Group | Keys | Default | Main options |
 |---|---|---|---|

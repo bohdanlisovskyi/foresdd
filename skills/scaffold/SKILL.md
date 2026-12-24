@@ -16,6 +16,13 @@ description: >
 
 # Skill: scaffold
 
+**Language — first step of every run.** Read `conversation_language` in `.claude/sdd.local.md` before anything else:
+- `uk` → read [`../allocations/language.md`](../allocations/language.md), then write **every message to the user in Ukrainian, the final one included**, even when the request is in English.
+- `en` → talk in English.
+- `ask`, or no key / no file → follow [`../allocations/language.md`](../allocations/language.md): it says when to ask the user, once, and when not to.
+
+Always English: files, commits, PRs, and the handoff headings (`What I did`, `Run next`, …). Text the user gave in Ukrainian is stored in English translation; quote the stored English line back to them.
+
 The **materialization step between `survey`'s greenfield foundation and the first feature.** `survey`
 fixes the foundation (stack / structure / conventions in `docs/architecture-map.md`, marked
 `mode: greenfield-bootstrap`) and emits the scaffold plan (`docs/features/_scaffold/tasks.json`,

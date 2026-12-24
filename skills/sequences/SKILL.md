@@ -15,6 +15,13 @@ description: >
 
 # Skill: sequences
 
+**Language — first step of every run.** Read `conversation_language` in `.claude/sdd.local.md` before anything else:
+- `uk` → read [`../allocations/language.md`](../allocations/language.md), then write **every message to the user in Ukrainian, the final one included**, even when the request is in English.
+- `en` → talk in English.
+- `ask`, or no key / no file → follow [`../allocations/language.md`](../allocations/language.md): it says when to ask the user, once, and when not to.
+
+Always English: files, commits, PRs, and the handoff headings (`What I did`, `Run next`, …). Text the user gave in Ukrainian is stored in English translation; quote the stored English line back to them.
+
 Draws the **runtime view** of an already-designed feature: for each critical flow it produces a Mermaid `sequenceDiagram` block — generic participants, happy path plus the error branches the spec demands — and writes them into `docs/features/<slug>/sad.md §6`. One flow at a time, user confirms each. The diagrams are the bridge between the static design (§5 building blocks) and the data layer: every persist/read step you draw becomes a hint for the indexes `data-model` will need.
 
 This skill keeps only its own machinery. Question phrasing is **shared** → [`../allocations/style.md`](../allocations/style.md). **Flow count is driven by the spec, not a cap** — every §4 user story / §5 acceptance criterion is covered (size may collapse *detail*, never *coverage*) → [`../allocations/tshirt-sizing.md`](../allocations/tshirt-sizing.md). Each diagram is **confirmed in prose, never as raw Mermaid** → [`../allocations/diagram-presentation.md`](../allocations/diagram-presentation.md); whether each flow is confirmed per-diagram or written-and-summarized follows the interview-depth setting → [`../allocations/interview-depth.md`](../allocations/interview-depth.md).

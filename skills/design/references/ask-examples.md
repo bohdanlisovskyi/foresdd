@@ -1,6 +1,6 @@
 # design-specific `AskUserQuestion` shapes
 
-The canonical question/option contract — junior-friendly, English-only, label = next mechanical step, description = 3–5 sentences with the four mandatory elements — lives in [`../../allocations/style.md`](../../allocations/style.md). Read that first. This file keeps only the **design-specific shapes** that aren't in the shared file: the strategic-decision-with-ADR-spawn, the blast-radius gate, and the Save-as-OQ follow-up. Examples are stack-agnostic — substitute your repo's real names.
+The canonical question/option contract — junior-friendly, in the conversation language, label = next mechanical step, description = 3–5 sentences with the four mandatory elements — lives in [`../../allocations/style.md`](../../allocations/style.md). Read that first. This file keeps only the **design-specific shapes** that aren't in the shared file: the strategic-decision-with-ADR-spawn, the blast-radius gate, and the Save-as-OQ follow-up. Examples are stack-agnostic — substitute your repo's real names.
 
 ## Strategic decision (§4) — option labels name the ADR spawn
 

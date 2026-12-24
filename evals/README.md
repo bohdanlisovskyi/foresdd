@@ -104,6 +104,7 @@ Every skill has at least one scenario (`--lint` reports any gap). Grouped by pip
 | `design-system-code-mode` | `/foresdd:design-system` (tool `code`, desktop-first, `src/styles/tokens.css`) writes `docs/design-system.md`:<br>• posture, token source and the exact Button/TextField/Card inventory, each with a `file:line` anchor<br>• no `.pen` file, no MCP writes, no source edits<br>• one `design-system:` commit; utility handoff with `self-check: 5/5 pass` |
 | `config-targeted-depth` | `/foresdd:config interview_depth=hard` skips the menu and the interview. It creates the settings file, changes exactly that one key (`old → new`), patches `.gitignore`, and hands off |
 | `glossary-lookup-read-only` | `/foresdd:glossary what is …` answers from the feature-level `CONTEXT.md`, names the file, and doesn't confuse `seat` with `seat-pool`. It writes nothing: no stamp, no commit |
+| `glossary-ukrainian-conversation` | `/foresdd:glossary` with `conversation_language: uk` and Ukrainian answers replies in Ukrainian, stores a faithful English entry, commits in English, and keeps the handoff headings in English. *Limitation:* saving the language setting isn't covered, because a headless run can't edit `.claude/` |
 
 ### Specification
 

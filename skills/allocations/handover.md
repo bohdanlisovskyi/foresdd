@@ -66,7 +66,8 @@ specify ✓ → clarify ✓ → ux-flows ↷ → design ✓ → sequences ▶ �
 - **Always emit it** as the final output, once per run, after the commits. Never end a
   skill on a bare «Next: X».
 - **Headings are fixed English** — `What I did`, `Needs your attention`, `Review before continuing`,
-  `Run next` — whatever language the documents or the conversation use. The bullet
+  `Run next`, and `Why I stopped` in the *Blocked* variant — whatever language the documents or the
+  conversation use. Never translate them ([`language.md`](./language.md)). The bullet
   *content* may follow the conversation language; commands and paths never change.
 - **What I did** — concrete and self-contained: name the files written and every commit made
   (short SHA + message), or why a commit was skipped (nothing changed, not a git repo, merge in

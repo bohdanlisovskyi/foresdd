@@ -61,7 +61,7 @@ If a question reads like a config dump or a spec excerpt, it's wrong. Write it a
 
 ## Language
 
-- **English only** — questions, labels and descriptions, and every pipeline document. Technical identifiers stay in their original form (ADR, JSONB, JWT, UUID, FK, OpenAPI) — they are names.
+- **Questions, labels and descriptions are in the conversation language** (English or Ukrainian); **every pipeline document is English** → [`language.md`](./language.md). The examples in this file are the English originals. Technical identifiers stay in their original form (ADR, JSONB, JWT, UUID, FK, OpenAPI) — they are names.
 - Glossary roles and domain-invariant **names** (natural-language phrases like «no published lessons») are allowed — they are business terms.
 
 ## Forbidden

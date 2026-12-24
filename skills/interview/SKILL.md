@@ -15,6 +15,13 @@ description: >
 
 # Skill: interview
 
+**Language — first step of every run.** Read `conversation_language` in `.claude/sdd.local.md` before anything else:
+- `uk` → read [`../allocations/language.md`](../allocations/language.md), then write **every message to the user in Ukrainian, the final one included**, even when the request is in English.
+- `en` → talk in English.
+- `ask`, or no key / no file → follow [`../allocations/language.md`](../allocations/language.md): it says when to ask the user, once, and when not to.
+
+Always English: files, commits, PRs, and the handoff headings (`What I did`, `Run next`, …). Text the user gave in Ukrainian is stored in English translation; quote the stored English line back to them.
+
 Turn an unsettled engineering idea into a **traceable decision**: what problem to address, for
 whom, within which constraints, and what evidence is still needed. One interviewer owns the
 conversation; optional helpers research or critique a bounded question, never interview the user.
@@ -68,7 +75,7 @@ Never turn a hypothetical failure signal into an observed incident. Keep sources
 
 ## Protocol
 
-1. **Gather context.** Apply the gates above. Preserve the raw idea verbatim. Classify product /
+1. **Gather context.** Apply the gates above. Preserve the raw idea verbatim (said in Ukrainian → a faithful English translation, per `language.md`). Classify product /
    feature / technical change. Read supplied material, the existing brief, instructions, and a
    relevant architecture map. Use scoped code reading to answer a named question; do not run a
    full `survey` or scan unrelated areas. List known facts and consequential unknowns.
@@ -129,7 +136,8 @@ conversation artifact when writes are prohibited):
 2. No template instruction comments or unfilled template placeholders remain.
 3. Exactly `status` / `owner` / `updated_at` / `depth`: `Draft`, identified owner (or explicitly
    unassigned), today's date, resolved easy/medium/hard ceiling; no invented keys.
-4. §1 matches the actual raw user words verbatim; later changes did not replace the baseline.
+4. §1 matches the actual raw user words verbatim (said in Ukrainian: a complete, unpolished English
+   translation, marked as translated); later changes did not replace the baseline.
 5. Repo write → file exists at the Git root's `docs/idea-brief.md`; no-write mode → brief is in
    the conversation and no brief/settings/.gitignore changes were made.
 

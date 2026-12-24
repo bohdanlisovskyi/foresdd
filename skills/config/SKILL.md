@@ -5,9 +5,9 @@ effort: medium
 agents: []
 description: >
   Use to create and tune the per-project settings file `.claude/sdd.local.md` — the one place that
-  decides how deeply the pipeline interviews you, which model tier its judgment agents run at, how
+  decides which language the pipeline talks to you in (English or Ukrainian), how deeply it interviews you, which model tier its judgment agents run at, how
   strict the TDD gates are, how tasks execute and commit, and how much of review/ship runs unattended. Triggers on "config", "settings",
-  "configure sdd", "tune the pipeline", "change the judgment model", "set the interview depth",
+  "configure sdd", "tune the pipeline", "change the judgment model", "set the interview depth", "change the language", "talk to me in Ukrainian from now on",
   "/foresdd:config", "/foresdd:config depth" (any one group by name, or a direct «set interview depth
   to hard»). Creates the file with documented defaults FIRST (so you have a working config before
   answering anything), shows the current settings as a short table (group → current → default or
@@ -18,6 +18,13 @@ description: >
 ---
 
 # Skill: config
+
+**Language — first step of every run.** Read `conversation_language` in `.claude/sdd.local.md` before anything else:
+- `uk` → read [`../allocations/language.md`](../allocations/language.md), then write **every message to the user in Ukrainian, the final one included**, even when the request is in English.
+- `en` → talk in English.
+- `ask`, or no key / no file → follow [`../allocations/language.md`](../allocations/language.md): it says when to ask the user, once, and when not to.
+
+Always English: files, commits, PRs, and the handoff headings (`What I did`, `Run next`, …). Text the user gave in Ukrainian is stored in English translation; quote the stored English line back to them.
 
 The settings file has many creators and **one editor: this one**. Six pipeline skills
 (`interview` / `survey` / `roadmap` / `scaffold` / `specify` / `implement`) — and this skill too —
@@ -49,8 +56,8 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
    canon (only when the file was just created). Here that line is the opening move, not a footnote:
    the user has a working config before the first question.
 
-2. **Read the current state and show it as one table.** One row per decision group plus two
-   housekeeping rows, in this order: Interview depth · Model tier · Tests and gates · Execution and
+2. **Read the current state and show it as one table.** One row per decision group plus three
+   more rows, in this order: Language · Interview depth · Model tier · Tests and gates · Execution and
    commits · Autonomy · Commands · Other keys. Columns: **Group** · **Current** · **Status**.
    - *Current* is the **option label** the group matches in [`./references/interview.md`](./references/interview.md)
      (e.g. «Full gates, stop on red»), followed by the key(s) that make it so in backticks only when
@@ -58,6 +65,7 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
      key(s) out, e.g. `custom: gate_lint false`.
    - *Status* is `default` or `custom`. *Commands* reads «autodetect» or the pinned `cmd_*` keys.
      *Other keys* lists unknown keys by name (preserved verbatim — say so) or «none».
+   - *Language* reads «English», «Ukrainian» or «ask on first use», plus «files: always English».
    Below the table, one line for anything that needs attention, and nothing when all is well.
    Name any key with an **invalid value** (it is running on its default per the canon's
    reading semantics). **A malformed frontmatter is never repaired silently** — print the lines
@@ -88,7 +96,8 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
 4. **Ask the grouped questions — all five in three `AskUserQuestion` calls, or only the targeted group.** Questions are grouped by
    **decision**, not by key — a person tunes «how strict are the gates», not `gate_vet`. The five:
    model tier · strictness and gates · execution and commits · interview depth · autonomy.
-   Together they cover **24 of the 28 setting keys** (`settings_version` is meta and never asked). The four `cmd_*` keys are **not
+   Together they cover **24 of the 29 setting keys** (`settings_version` is meta and never asked). `conversation_language`
+   is outside the walk: unset, it is asked at the start of the run; set, it changes by a targeted request. The four `cmd_*` keys are **not
    asked**: empty means the detection cascade reads the repo's own Makefile / package scripts /
    manifests, which is the better answer than a pinned command that rots. Verbatim wording, the
    options, and the question → keys map → [`./references/interview.md`](./references/interview.md).
@@ -149,7 +158,8 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
 - **Asking about `cmd_*`.** Empty = autodetect, which is the recommended answer; asking invites a
   pinned command that goes stale.
 - **A settings question inside another skill.** The six pipeline skills create and read.
-  Only `config` tunes.
+  Only `config` tunes. The one exception is the one-time language question, whose answer the asking
+  skill saves.
 - **Touching pipeline artifacts.** This skill writes two files and no others.
 
 ## References
@@ -157,6 +167,7 @@ Whoever owns the repo's setup — usually the lead who runs the pipeline first, 
 - [`../allocations/settings-file.md`](../allocations/settings-file.md) — the canonical template, procedure and key semantics.
 - [`./references/interview.md`](./references/interview.md) — the five questions verbatim, the question → keys map, and the group aliases for targeted runs.
 - [`../allocations/style.md`](../allocations/style.md) — how every question is phrased.
+- [`../allocations/language.md`](../allocations/language.md) — the language question, and what stays English.
 - [`../allocations/fallbacks.md`](../allocations/fallbacks.md) — what each stage does when a mechanism (`TeamCreate`, `Workflow`, a model tier) is unavailable.
 - [`../allocations/agent-roster.md`](../allocations/agent-roster.md) — what the model tier actually changes.
 - [`../implement/references/settings.md`](../implement/references/settings.md) — the engine-side delta.

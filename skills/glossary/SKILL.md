@@ -22,6 +22,13 @@ description: >
 
 # Skill: glossary
 
+**Language — first step of every run.** Read `conversation_language` in `.claude/sdd.local.md` before anything else:
+- `uk` → read [`../allocations/language.md`](../allocations/language.md), then write **every message to the user in Ukrainian, the final one included**, even when the request is in English.
+- `en` → talk in English.
+- `ask`, or no key / no file → follow [`../allocations/language.md`](../allocations/language.md): it says when to ask the user, once, and when not to.
+
+Always English: files, commits, PRs, and the handoff headings (`What I did`, `Run next`, …). Text the user gave in Ukrainian is stored in English translation; quote the stored English line back to them.
+
 Lazy utility that fixes the meaning of a domain term in `CONTEXT.md` the moment it first surfaces, so its sense doesn't drift across the pipeline. For each term it captures a one-sentence canonical definition and, when the word is ambiguous, a **NOT-reference** naming the concept it's confused with. Runs anytime, with no upstream gate: a quick «what does X mean here?», a single term mid-interview, an `undefined-term` finding `clarify` resolves mid-sweep, a batch handed over by `specify`, or a clean-up when a definition turned out wrong. The output feeds `specify` (role + domain-term names) and `design` (invariants), which treat `## Glossary` as canonical and override anything that contradicts it.
 
 This is a capture utility, not a Socratic stage. It does **not** run the shared Socratic loop or critic. The one shared dependency is question phrasing:

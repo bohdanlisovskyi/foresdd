@@ -14,7 +14,7 @@ policy: <ask | auto>
 
 ## Symptom
 
-<!-- The reproduction statement from intake, verbatim: «doing X, expected Y, got Z».
+<!-- The reproduction statement from intake, verbatim (translated to English if given in Ukrainian): «doing X, expected Y, got Z».
      Plus scope: who hits it (one user / all), since when (release, commit, date). -->
 
 ## Root cause

@@ -17,6 +17,13 @@ description: >
 
 # Skill: screens
 
+**Language — first step of every run.** Read `conversation_language` in `.claude/sdd.local.md` before anything else:
+- `uk` → read [`../allocations/language.md`](../allocations/language.md), then write **every message to the user in Ukrainian, the final one included**, even when the request is in English.
+- `en` → talk in English.
+- `ask`, or no key / no file → follow [`../allocations/language.md`](../allocations/language.md): it says when to ask the user, once, and when not to.
+
+Always English: files, commits, PRs, and the handoff headings (`What I did`, `Run next`, …). Text the user gave in Ukrainian is stored in English translation; quote the stored English line back to them.
+
 Turns the approved architecture into the **screen manifest** — the one artifact `tasks`,
 `implement` and `review` read for what every screen shows in every state. It runs **between `api`
 and `tasks`**: by then the states are *derivable*, not invented — `default` plus every state the
