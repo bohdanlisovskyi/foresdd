@@ -12,7 +12,8 @@
 | Role | Who | What they do with it |
 |---|---|---|
 | **Create** (unconditional, idempotent) | the six pipeline skills — `interview` · `survey` · `roadmap` · `scaffold` · `specify` · `implement` — **and `config` itself** | first protocol step: absent → write the template below + patch `.gitignore`; present → read, never overwrite. `interview` defers creation to its final write point after real answers; outside a repo, in Plan Mode, or headless it writes nothing, settings included. |
-| **Change values** (the only writer of existing keys) | [`config`](../config/SKILL.md) | asks, then patches confirmed keys in place; also the only one that upgrades an older file (§ «Upgrading an older file»). No other skill ever offers to tune a value. |
+| **Change values** (the only writer of existing keys) | [`config`](../config/SKILL.md) | asks, then patches confirmed keys in place; also the only one that upgrades an older file (§ «Upgrading an older file»). No other skill ever offers to tune a value. One exception: the skill that asked the one-time language question saves its answer to `conversation_language` → [`language.md`](./language.md) §Saving the answer. |
+| **Read** `conversation_language` | every skill | the language it talks to you in; files stay English → [`language.md`](./language.md) |
 | **Read** `interview_depth` | `interview` · `specify` · `clarify` · `design` · `ux-flows` · `sequences` · `screens` | question ceiling in `interview`; for a feature with no `docs/features/<slug>/.depth` yet, pre-selects the one depth question (`specify` / `clarify` / `design` / `ux-flows`) or is used directly (`sequences` / `screens`) → [`interview-depth.md`](./interview-depth.md) |
 | **Read** `judgment_model` / `model_<role>` / `effort_<role>` | every skill that dispatches an agent | the tier each agent runs at → [`agent-roster.md`](./agent-roster.md) |
 | **Read** the engine keys (`tdd`, `team_mode`, `workflow_mode`, `max_parallel_agents`, `isolation`, `stop_on_red`, `max_red_retries`, `gate_*`, `require_integration`, `auto_commit`, `branch_strategy`, `cmd_*`) | `implement` (`cmd_*` + gates also `fix`) | → [`../implement/references/settings.md`](../implement/references/settings.md) |
@@ -57,9 +58,10 @@ rides along in the stage's first commit ([`write-and-commit.md`](./write-and-com
      defaults — a written value would pin them). -->
 
 ```yaml
-settings_version: 2        # schema version of this file — managed by /foresdd:config, don't edit by hand
+settings_version: 3        # schema version of this file — managed by /foresdd:config, don't edit by hand
 
 # ── Interview ──────────────────────────────────────────────────────────────
+conversation_language: ask # ask | en | uk — language we talk in (ask = the first stage asks once and saves it); files are always English
 interview_depth: medium    # easy | medium | hard — how many questions the Q&A skills ask you
 
 # ── TDD & gates ────────────────────────────────────────────────────────────
@@ -121,6 +123,10 @@ adaptive rules included.
 
 **Interview**
 
+- **`conversation_language`** — `ask | en | uk`, default `ask`. The language the pipeline talks to
+  you in: English or Ukrainian. `ask`: the first stage that needs to talk with you asks once and
+  saves your answer here. Files, commits and pull requests are always written in English. Say
+  «switch to Ukrainian» / «switch to English» to change it for one session.
 - **`interview_depth`** — `easy | medium | hard`, default `medium`. How much the question-asking
   skills (`specify`, `clarify`, `design`; also how `sequences` / `ux-flows` confirm diagrams) decide on
   their own and how much they ask you. `easy` asks only what it can't infer and lists its
@@ -254,4 +260,5 @@ their file. So `config`, after reading the file:
 - **A malformed file** (the frontmatter doesn't parse at all) → warn and fall back to all-defaults
   rather than failing the run.
 - **A reader never rewrites the file** to repair, reformat or upgrade it — the warning points at
-  `/foresdd:config`.
+  `/foresdd:config`. Saving the answer to the one-time language question is the only write a reader
+  makes ([`language.md`](./language.md)).

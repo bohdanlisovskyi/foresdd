@@ -46,6 +46,7 @@ else:
 | `max_parallel_agents > 1` and `isolation: inplace` | Clamp parallelism to 1 (two agents must never edit one working tree). Effectively sequential. |
 | `auto_commit: off` with team or workflow selected | Downgrade to **sequential** (warn). Both parallel modes advance by committing — a teammate's next worktree and the next Kahn layer start from the feature-branch HEAD; without commits HEAD never moves and later tasks can't see earlier code. |
 | `workflow_mode: off` | Never generate a Workflow, regardless of eligibility. |
+| `--task <id>` | Always **sequential**, whatever the settings say: one task (or one compile-coupled lane) has nothing to parallelize, and the caller owns any fan-out. The banner says `mode = SEQUENTIAL  [--task T3]`. |
 | `Workflow` tool not available at runtime | Skip the workflow branch; fall through to team (if eligible) or sequential. Graceful degrade — never error. |
 | `TeamCreate` not available at runtime | Skip the team branch; fall through to workflow or sequential. |
 | `tdd: false` | Skip the RED step in every mode and warn loudly (you lose the safety net). |
@@ -79,4 +80,4 @@ run plan:
 
 When a guard changed the outcome, say so on the line it changed — e.g. `mode = SEQUENTIAL  [downgraded: team_mode=true but parallel_width=1]` — so the user isn't left wondering why their setting was ignored.
 
-The banner is mandatory — the user must see the mode, the settings that drove it and the run plan before any code is written. It is followed by the step-7 go/no-go question (**Start the run** / **Change settings first** / **Dry run only**); nothing — branch, roadmap commit, agent, native task — is created before the answer. A `require_integration: always` BLOCK is printed in place of the question, never after it.
+The banner is mandatory — the user must see the mode, the settings that drove it and the run plan before any code is written. It is followed by the step-7 go/no-go question (**Start the run** / **Change settings first** / **Dry run only**); nothing — branch, roadmap commit, agent, native task — is created before the answer. A `require_integration: always` BLOCK is printed in place of the question, never after it. Under `--task` the banner prints and the question is skipped: the caller already chose the task, and nobody is there to answer.

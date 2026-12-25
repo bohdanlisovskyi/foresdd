@@ -1,9 +1,11 @@
-# The config interview — five questions, three calls, 24 of 28 keys
+# The config interview — five questions, three calls, 24 of 29 keys
 
 > **Reference-only.** Read by [`../SKILL.md`](../SKILL.md) steps 2–4 (step 2 uses the option
 > labels as the «Current» column of the settings table). Every question here is
-> phrased per [`../../allocations/style.md`](../../allocations/style.md): English, action-form
+> phrased per [`../../allocations/style.md`](../../allocations/style.md): action-form
 > labels, every technical term glossed inline, the trade-off spelled out in the description.
+> The wording below is the English original; in Ukrainian, translate it per
+> [`../../allocations/language.md`](../../allocations/language.md).
 > Sessions without `AskUserQuestion` ask the same questions as **numbered plain text, one at
 > a time, stop and wait** — same shape, same glosses, nothing skipped.
 
@@ -30,7 +32,9 @@
 | 5 | 3 | How much should run without asking you after the tasks are planned? | `review_policy` · `review_fix_rounds` · `ship_policy` · `ship_pr_mode` |
 | 0b | after Q0 | Which group do you want to change? (only on «Change one group») | none — picks Q1–Q5 |
 
-**24 keys.** The remaining four — `cmd_test_unit`, `cmd_test_integration`, `cmd_lint`, `cmd_vet` —
+**24 keys.** `conversation_language` is not part of the walk: an unset one was already asked at the
+start of the run, and a set one changes through a targeted request (`/foresdd:config language`). The
+remaining four — `cmd_test_unit`, `cmd_test_integration`, `cmd_lint`, `cmd_vet` —
 are **never asked**. Empty means the command-detection cascade reads the repo's own Makefile,
 package scripts and language manifests, which is a better answer than a command pinned once and
 left to rot. They stay in the derived list of the step-5 output, named as «left empty for
@@ -43,6 +47,7 @@ the user writes in. A bare key name always resolves to its own group.
 
 | Group | Question | Aliases (argument or plain words) |
 |---|---|---|
+| Language | the question in [`language.md`](../../allocations/language.md) | `language` · `lang` · `мова` · `english` / `en` · `ukrainian` / `українська` / `uk` |
 | Interview depth | Q4 | `depth` · `interview` · `questions` · «how many questions» · `easy` / `medium` / `hard` |
 | Model tier | Q1 | `model` · `models` · `tier` · `judges` · `judgment` · `opus` / `sonnet` / `fable` / `inherit` |
 | Tests and gates | Q2 | `gates` · `tdd` · `lint` · `vet` · `strict` · `strictness` · `integration` · «stop on red» |
@@ -54,6 +59,8 @@ the user writes in. A bare key name always resolves to its own group.
 | Request | Writes |
 |---|---|
 | `interview_depth=hard` · «set interview depth to hard» · `/foresdd:config depth hard` | `interview_depth: hard` |
+| «talk to me in Ukrainian from now on» · `/foresdd:config language uk` | `conversation_language: uk` |
+| «always ask me the language again» | `conversation_language: ask` |
 | «turn off the lint gate» | `gate_lint: false` |
 | «don't stop on red» | `stop_on_red: false` |
 | «put the judges on sonnet» | `judgment_model: sonnet` (uncommented) |
@@ -81,7 +88,7 @@ The user pinned it on purpose, so write it and note that empty means autodetect.
 
 - **«Keep defaults» (Recommended)** — I change nothing. `.claude/sdd.local.md` is already in the repo with documented values, and every key in it carries a comment explaining it. The pipeline works right away: medium-depth questions, TDD on, a commit after every task. You can come back and tune any time with the same `/foresdd:config`.
 - **«Walk the five questions»** — I ask five grouped questions and after each answer patch the matching keys, showing `old → new`. The groups: model tier, test and gate strictness, execution and commit mode, interview depth, autonomy (what runs without asking you). Your comments and unknown keys in the file stay untouched. Takes a few minutes.
-- **«Change one group»** — You pick one group (interview depth, model tier, tests and gates, execution and commits, or autonomy) and I ask only that question. The other groups stay exactly as they are. Tip for next time: `/foresdd:config depth` (or `model`, `gates`, `execution`, `autonomy`) goes straight there.
+- **«Change one group»** — You pick one group (interview depth, model tier, tests and gates, execution and commits, or autonomy) and I ask only that question. The other groups stay exactly as they are. Tip for next time: `/foresdd:config depth` (or `language`, `model`, `gates`, `execution`, `autonomy`) goes straight there.
 
 On a repeat run where the file already differs from the defaults, the first option becomes
 **«Keep as is» (Recommended)**: «I change nothing. The table above is what the project runs on.»

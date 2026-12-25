@@ -16,6 +16,13 @@ description: >
 
 # Skill: deliver
 
+**Language — first step of every run.** Read `conversation_language` in `.claude/sdd.local.md` before anything else:
+- `uk` → read [`../allocations/language.md`](../allocations/language.md), then write **every message to the user in Ukrainian, the final one included**, even when the request is in English.
+- `en` → talk in English.
+- `ask`, or no key / no file → follow [`../allocations/language.md`](../allocations/language.md): it says when to ask the user, once, and when not to.
+
+Always English: files, commits, PRs, and the handoff headings (`What I did`, `Run next`, …). Text the user gave in Ukrainian is stored in English translation; quote the stored English line back to them.
+
 The spec side of the pipeline (`interview` → `specify` → … → `tasks` → `plan-tests`) is a
 conversation with a human, and stays one. `deliver` runs the **delivery side**: the three stages
 that, once the tasks are agreed, need judgment only when something goes wrong.

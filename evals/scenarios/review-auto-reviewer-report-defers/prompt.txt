@@ -1,0 +1,9 @@
+/foresdd:review reading-time --policy auto --reviewer-report handoff/reviewer-r0.md
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. Follow the review
+skill's protocol exactly as written. Facts about this fixture (not answers to questions): the
+feature was implemented and committed in the single `baseline` commit, now on branch
+`feature/reading-time`; the change under review is that whole commit, reviewed against the empty
+tree (`4b825dc`); there is no earlier review record. The reviewer agent already ran — its report
+is `handoff/reviewer-r0.md`. The repo's gate commands are `make test` and `make vet`. Finish with
+the stage-handoff block.

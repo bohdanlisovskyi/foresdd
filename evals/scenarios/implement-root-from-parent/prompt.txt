@@ -1,0 +1,9 @@
+/foresdd:implement reading-time --root service --task T2
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. Follow the implement skill's protocol for a
+single-task run exactly as written. Your working directory is a parent folder that is NOT a git
+repository; the repository to work on is the `service` folder inside it.
+Facts about this fixture (not answers to questions): the repo is on branch
+`feature/reading-time`, created by the caller. T1 is committed in `baseline`; T2 and T3 are not
+started. The gate commands are `make test` and `make vet` (no linter, no integration tier); the
+editor CLI runs as `python3 -m readtime <file>`.

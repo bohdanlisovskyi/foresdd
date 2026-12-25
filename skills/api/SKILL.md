@@ -18,6 +18,13 @@ description: >
 
 # Skill: api
 
+**Language — first step of every run.** Read `conversation_language` in `.claude/sdd.local.md` before anything else:
+- `uk` → read [`../allocations/language.md`](../allocations/language.md), then write **every message to the user in Ukrainian, the final one included**, even when the request is in English.
+- `en` → talk in English.
+- `ask`, or no key / no file → follow [`../allocations/language.md`](../allocations/language.md): it says when to ask the user, once, and when not to.
+
+Always English: files, commits, PRs, and the handoff headings (`What I did`, `Run next`, …). Text the user gave in Ukrainian is stored in English translation; quote the stored English line back to them.
+
 Projects the upstream artifacts into one **interface contract**. By default that's an HTTP/OpenAPI contract; this skill is **interface-kind aware** — and the kind comes from the surface(s) `design` declared in `sad.md` frontmatter `target_surfaces`, **read here, not re-derived** (→ [`../allocations/surfaces.md`](../allocations/surfaces.md)). For a non-HTTP project it produces the matching contract form (or steps aside):
 
 - **HTTP / REST** (default) → `contracts/openapi.yaml` (OpenAPI 3.1) + `api-sync-report.md`.

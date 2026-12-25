@@ -1,0 +1,10 @@
+/foresdd:glossary add term «прострочена посилка»
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. The owner's answers
+to every question you would ask are already given here, word for word, and count as confirmation:
+
+- Canonical English name: overdue parcel
+- Визначення: посилка, яку не доставили протягом 48 годин після обіцяної дати доставки.
+- З чим плутають: із загубленою посилкою, бо прострочена посилка все ще має відоме місцезнаходження.
+
+Target the repo-root CONTEXT.md. Finish by committing and printing the stage-handoff block.

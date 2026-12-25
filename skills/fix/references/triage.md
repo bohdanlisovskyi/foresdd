@@ -75,6 +75,59 @@ specifics:
   marker (and its §8 row) in the same spec patch;
 - the RED test for a baseline AC that §9 lists as `unpinned` also fills that row's «Pinned by».
 
+## Unattended (`--policy auto`)
+
+`auto` takes its report from a machine, never from a person, in one of three forms. In each, the
+rule is the same: **fix regressions only**. Anything that would change an AC, edit a test, or guess
+at a cause returns `ESCALATE: <reason>` with no code change and no commit for that item.
+`<slug>` is required under `auto`: an unattended run never guesses the owning feature.
+
+| Report | What is fixed | The pin |
+|---|---|---|
+| One review finding (passed by `review`'s own loop) | that finding | a new RED test, as in step 3 |
+| **No report** — `fix <slug> --policy auto` | every **open** `→ fix` row of the latest `_review/review-*.md`, in record order, one full run each | a new RED test per finding |
+| `--verification <file\|->` | every distinct failing check in the output | the failing check itself, once reproduced |
+
+### Open `→ fix` rows
+
+A row whose resolution is `Fix now → fix` or `Fix now (auto) → fix` and that no `_fixes/*.md`
+record names in `from_review:`. Each row is one complete fix run: steps 2–6, its own record, its
+own commits. One row escalating does not stop the others; an escalated row gets no record and stays
+open, so the next delta review sees it again (and escalates it as `no progress` if it returns). No
+open rows → nothing to do: `SDD-RESULT: done — no open fix rows`.
+
+### Verification output as the report
+
+1. **Split** the output into distinct failing checks: one per failing test, one per lint/vet
+   rule-and-file, one per build error. Duplicates of the same root line are one check.
+2. **Reproduce** each with the repo's own command, in the repo (`--root` when given). It must fail
+   **the same way** here. That failing run is the GOOD red; quote its line. Passes here →
+   `ESCALATE: unreproduced — <check> passes locally`. Fails for an environment reason (a missing
+   tool, no network, no Docker) → `ESCALATE: environment — <one line>`.
+3. **Triage.** A failing check that already existed before the feature's commits is a regression
+   against the repo's own gate. A failing test the feature added is a regression against the AC that
+   test asserts (row 2 of the decision table, starting from that AC). Either way, step 2's table
+   still applies: if the only way to pass is to change what the test or check asserts, or the AC it
+   encodes, that is a spec-bug or a wrong test → `ESCALATE: spec change — <check>`.
+4. **GREEN + GATE** as in step 4. **The failing check is never edited, skipped, or silenced**: no
+   changed assertion, no skip marker, no lint-ignore comment, no loosened config. The fix is in
+   the code under test.
+5. **Record** with `from_verification:` set to the check (and `from_review: none`), then commit
+   as in step 6.
+
+### Order and result
+
+Items run one at a time, in order, each from a clean tree. A red gate after an item's fix → roll that
+item back, `ESCALATE: fix failed — <tier>`, and continue with the next. The final message is the
+utility handoff followed by:
+
+| Outcome | `SDD-RESULT` |
+|---|---|
+| every item fixed and committed | `done — fixed <n>/<n>` |
+| nothing to do | `done — no open fix rows` |
+| ≥1 item escalated on triage (spec change, gap, no-spec) or unreproduced | `needs_human — <n> escalated: <first item>: <reason> (<m> fixed)` |
+| ≥1 item failed its own gate and nothing needed a person | `failed — <item>: fix failed — <tier> (<m> fixed)` |
+
 ## No-spec mode (brownfield soft gate)
 
 Two ways in: `docs/features/` doesn't exist at all, or it exists but no spec plausibly owns the

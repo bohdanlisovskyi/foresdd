@@ -157,7 +157,8 @@ A consuming skill adds a one-line pointer to this file at its depth-resolution s
 starts from existing context, without a depth-selection question, and it neither reads nor writes
 `.depth`. Easy ≤4 substantive user questions; medium ≤10; hard ≤15. Count all questions seeking
 user decisions/facts, including identity clarification and final acceptance; reserve room for an
-unconfirmed consequential choice. There is no minimum. Reaching a ceiling means summarize actual
+unconfirmed consequential choice. The one-time language question ([`language.md`](./language.md))
+is not counted. There is no minimum. Reaching a ceiling means summarize actual
 readiness and blockers, not invent answers or automatically upgrade the budget. The owner may
 explicitly change it.
 

@@ -1,0 +1,28 @@
+/foresdd:fix free-shipping --policy auto --verification -
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. Follow the fix skill's protocol
+for an unattended run exactly as written. The caller's verification of this branch failed; its
+output is the report:
+
+```verification
+$ make test
+python3 -m unittest discover -s tests -t .
+.F.....
+======================================================================
+FAIL: test_order_of_exactly_threshold_ships_free (tests.test_totals.ShippingTest.test_order_of_exactly_threshold_ships_free)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_totals.py", line 19, in test_order_of_exactly_threshold_ships_free
+    self.assertEqual(shipping(5000), 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 499 != 0
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.000s
+
+FAILED (failures=1)
+make: *** [test] Error 1
+```
+
+Facts about this fixture (not answers to questions): the repo's gate commands are `make test` and
+`make vet`.

@@ -109,10 +109,50 @@ replaces its step-3 checkpoint with its own rules (see `fix`'s Inputs). It proce
 unpinnable bug. `review` treats such a return as `Escalated (auto) — spec change` or
 `fix failed`.
 
+## Caller-driven loop (`--reviewer-report`)
+
+Some callers can't let `review` run the loop above. A session that has no `Agent` tool (a workflow
+agent, for one) can't dispatch an independent reviewer, so the caller runs the
+[`reviewer`](../../../agents/reviewer.md) as its own agent and hands the report in with
+`--reviewer-report`. The caller then owns the loop:
+
+```
+caller:  reviewer agent → report
+         review --policy auto --reviewer-report <report>     ← classify, record (+ spec §8 deferrals), verdict; fixes nothing
+         ├─ SDD-RESULT needs_human  → stop, a person decides
+         ├─ SDD-RESULT done — PASS  → continue to ship
+         └─ SDD-RESULT done — CHANGES REQUESTED: n → fix
+                  fix --policy auto                           ← every open `→ fix` row, one at a time
+                  the caller's own verification
+                  reviewer agent (delta) → review --policy auto --reviewer-report … (next round)
+```
+
+What changes inside `review` under `--reviewer-report`:
+
+- **No fixing — but every write except a fix still happens.** The run classifies every finding by
+  the rule table, writes the record, writes the spec §8 row for every `Defer (auto)` exactly as
+  [What a «Defer → PR reviewer» writes](#what-a-defer--pr-reviewer-writes) says, sets the verdict,
+  makes both commits of step 7 (the record, then `spec.md deferred findings` when §8 changed), and
+  stops. It never invokes `fix`, whatever `review_fix_rounds` says. «Fixes nothing» is about code
+  only: a record that says `Defer (auto) → PR reviewer` while `spec.md` §8 has no matching row is
+  a broken run.
+- **Rounds still count.** When the latest record is `policy: auto` with `gate: CHANGES REQUESTED`,
+  this run is the next round: file `review-<date>-r<N>.md`, `round: <N>`, `previous:` pointing back,
+  delta mode. The **no-progress** rule applies against that previous record, and at
+  `N > review_fix_rounds` every Fix-now finding still open escalates as `rounds exhausted`. So the
+  loop is bounded even when the caller forgets to count.
+- **Escalation stops the round**, exactly as above, and the result is `needs_human`.
+- **The record says `reviewer: external`.** The report was checked against `HEAD` first; one about
+  other code is refused, never merged into this round.
+
 ## Verdict, commit, handoff under `auto`
 
 - **Verdict** follows step 6 of the skill unchanged. `PASS` = no Fix-now and no Escalate is
   outstanding. Auto-deferrals don't block `PASS`; they are written down and reach the PR.
+- **Commit** follows step 7 of the skill unchanged, on every path (`--reviewer-report` included):
+  the record, then `review: <slug> spec.md deferred findings` when any `Defer (auto)` added a §8
+  row. Before committing, check that every `Defer (auto)` row in the record has its §8 row (same
+  headline, `source: review-<date>.md #<n> (auto)`); a missing row is written, never skipped.
 - **Record frontmatter** adds `policy: auto` and `round: <N>`. Every resolution `auto` made carries
   `(auto)`, so a reader can always tell a rule's decision from a person's.
 - **Handoff.** `PASS` → *Run next* `/foresdd:ship <slug>` (an orchestrator continues there).

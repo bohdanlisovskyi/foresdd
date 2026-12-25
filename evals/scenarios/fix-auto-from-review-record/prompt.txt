@@ -1,0 +1,6 @@
+/foresdd:fix free-shipping --policy auto
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. Follow the fix skill's protocol
+for an unattended run exactly as written; no bug report is given. Facts about this fixture (not
+answers to questions): the review record's `base:` SHAs are not in this repo (its history was
+squashed into `baseline`). The repo's gate commands are `make test` and `make vet`.

@@ -127,12 +127,22 @@ lint_scenarios() {
 # Writes a human log to stdout and "<STATUS> <seconds> <workdir>" to $RUN_DIR/<name>/status.
 run_scenario() {
   local name="$1" dir="$SCEN_DIR/$1" meta="$RUN_DIR/$1" started work status=ERROR
+  local top run_cwd sub
   started="$(date +%s)"
   mkdir -p "$meta"
-  work="$(mktemp -d "${TMP_ROOT}/sdd-eval-$name.XXXXXX")"
+  top="$(mktemp -d "${TMP_ROOT}/sdd-eval-$name.XXXXXX")"
+  work="$top"; run_cwd="$top"
+  # Optional `run-from-parent` (one line: a folder name): the fixture repo lives in
+  # <top>/<name> and the session starts in <top>, a folder that is not a git repo —
+  # for skills that must work on a repo other than their working directory (--root).
+  if [ -f "$dir/run-from-parent" ]; then
+    sub="$(head -1 "$dir/run-from-parent" | tr -cd 'A-Za-z0-9._-')"
+    [ -n "$sub" ] || sub=repo
+    work="$top/$sub"; mkdir -p "$work"
+  fi
   finish() {
     local secs=$(( $(date +%s) - started ))
-    if [ "$status" = PASS ] && [ "$KEEP" -eq 0 ]; then rm -rf "$work"; work="-"; fi
+    if [ "$status" = PASS ] && [ "$KEEP" -eq 0 ]; then rm -rf "$top"; work="-"; fi
     echo "$status $secs $work" > "$meta/status"
   }
 
@@ -141,6 +151,14 @@ run_scenario() {
   git -C "$work" init -q
   git -C "$work" add -A
   git -C "$work" -c user.email=eval@sdd -c user.name=sdd-eval commit -qm baseline
+  # Optional setup.sh: runs in the workdir after the baseline commit, for state a fixture tree
+  # can't hold (a branch, a remote, a git hook). Its own changes must not dirty the tree.
+  if [ -f "$dir/setup.sh" ]; then
+    if ! ( cd "$work" && bash "$dir/setup.sh" ) > "$meta/setup.log" 2>&1; then
+      echo "  ${C_BAD}✗ setup.sh failed${C_0} — see $meta/setup.log"
+      finish; return 1
+    fi
+  fi
 
   # 2. The run under test — headless (prompts pin --depth=easy; a headless run cannot answer
   #    AskUserQuestion). --plugin-dir loads THIS checkout, not an installed version.
@@ -157,7 +175,7 @@ run_scenario() {
   fi
   prompt="$(cat "$dir/prompt.txt")"
   prompt="${prompt//\{\{PLUGIN_ROOT\}\}/$REPO_ROOT}"
-  ( cd "$work" && claude -p "$prompt" \
+  ( cd "$run_cwd" && claude -p "$prompt" \
       --plugin-dir "$REPO_ROOT" --add-dir "$REPO_ROOT" \
       --permission-mode acceptEdits --max-turns "$MAX_TURNS" \
       --allowedTools "$allowed" \
@@ -184,9 +202,18 @@ run_scenario() {
   turns="$(jq -r "$last | .num_turns // empty" "$out" 2>/dev/null || true)"
 
   # 3. Evidence for the judge.
-  local final_msg tree gitlog gitstatus diff base diff_total
+  local final_msg tree gitlog gitstatus diff base diff_total denied
   final_msg="$(jq -r "$last | .result // empty" "$out")"
+  # Tool calls the permission layer refused, so a rubric can check what the run tried to do.
+  denied="$(jq -r "$last | (.permission_denials // [])[] |
+      \"\\(.tool_name): \\(.tool_input.command // .tool_input.file_path // \"\")\"" "$out" 2>/dev/null | head -50 || true)"
   tree="$(cd "$work" && find . -path ./.git -prune -o -type f -print | sort)"
+  local branches outside=""
+  branches="current: $(git -C "$work" branch --show-current 2>/dev/null || true)
+$(git -C "$work" branch --list 2>/dev/null || true)"
+  if [ "$work" != "$top" ]; then
+    outside="$(cd "$top" && find . -path "./$sub" -prune -o -type f -print | sort)"
+  fi
   # Subject + trailers + touched paths per commit, so rubrics can check commit contents and
   # the SDD-* trailers, not just the subject line.
   gitlog="$(git -C "$work" log --format='%h %s%n%(trailers:only,unfold)' --name-only | head -200 || true)"
@@ -214,6 +241,11 @@ $(head -n "$DIFF_LINES" "$meta/full.diff")"
     printf '\n## Git log after the run (newest first; "baseline" is the fixture commit; per commit: `<sha> <subject>`, its trailers, then the paths it touched)\n\n```\n%s\n```\n' "$gitlog"
     printf '\n## Uncommitted changes the run left (`git status --porcelain`; empty = clean)\n\n```\n%s\n```\n' "$gitstatus"
     printf '\n## Git diff vs the fixture baseline (committed + uncommitted)\n\n```\n%s\n```\n' "$diff"
+    printf '\n## Branches after the run\n\n```\n%s\n```\n' "$branches"
+    if [ "$work" != "$top" ]; then
+      printf '\n## Files outside the repo, in the folder the run started in (empty = none)\n\n```\n%s\n```\n' "$outside"
+    fi
+    printf '\n## Tool calls the run was denied (empty = none)\n\n```\n%s\n```\n' "$denied"
     printf '\n## The run'\''s final message\n\n```\n%s\n```\n' "$final_msg"
   } > "$jp"
 

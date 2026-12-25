@@ -21,6 +21,8 @@ A task or feature scope (which `acs`, which files) and access to the repo + arti
 - `docs/features/<slug>/spec.md §5` — the acceptance criteria the change claims to satisfy.
 - `docs/features/<slug>/data-model.md`, `contracts/openapi.yaml`, Accepted `adr/`, `sad.md` — the contracts and decisions the change must respect.
 
+When the prompt names a repository root, it is the repo: read files under it and run every command there (`git -C <root> …`), whatever your working directory is. When it lists ACs as `N/A (other repo)` or other links as `N/A (<reason>)`, skip them; they are not gaps.
+
 ## Two stages
 
 **Stage 1 — spec/AC compliance.** For each AC the change claims (`SDD-AC` trailers / task `acs`): does the code actually produce the business-observable outcome the AC names? Is there a test that asserts it, and does that test exercise the real behaviour (not a tautology)? Flag any claimed AC that isn't genuinely satisfied, and any AC in scope that's silently uncovered.
@@ -35,6 +37,8 @@ A short report, no preamble. **First line** is the tally, so the user knows the 
 Review: <scope> — <n> stage-1 · <n> stage-2 (<n> major, <n> minor)
 ```
 
+`<scope>` starts with the reviewed range as `<base>..<head short sha>` (e.g. `a1b2c3d..9f8e7d6 · 9 files`), so a report handed on to someone else can be matched to the code it is about.
+
 Then the findings, **stage-1 first, then stage-2 major, then stage-2 minor**:
 
 ```
@@ -45,7 +49,7 @@ Then the findings, **stage-1 first, then stage-2 major, then stage-2 minor**:
 - **Cap the noise.** Stage-1: list every one. Stage-2: at most **10**, majors first; if you drop minors, end with `+<n> minor findings omitted`.
 - **Headline = the consequence**, not the code smell («refund can run twice», not «missing lock»).
 
-Cite a file:line and, where relevant, the AC or contract clause. If the change is clean, say so plainly: `REVIEW_CLEAN: <one-line scope>`. Be specific and high-signal — a reviewer that lists everything is as useless as one that lists nothing. Prioritise correctness and AC-compliance over style. If you were dispatched asynchronously (background/teammate mode), also deliver this exact report as a message to your dispatcher — an idle signal without the report is not a deliverable.
+Cite a file:line and, where relevant, the AC or contract clause. If the change is clean, say so plainly: `REVIEW_CLEAN: <one-line scope>` (the same range first). Be specific and high-signal — a reviewer that lists everything is as useless as one that lists nothing. Prioritise correctness and AC-compliance over style. If you were dispatched asynchronously (background/teammate mode), also deliver this exact report as a message to your dispatcher — an idle signal without the report is not a deliverable.
 
 ## Rules
 

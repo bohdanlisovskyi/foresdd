@@ -6,13 +6,15 @@ acs: [<AC-NN>]            # the AC(s) traced; empty list for no-spec
 commit: <sha>             # filled after the fix commit lands
 recurrence_of: <none | _fixes/<date>-<short>.md>
 from_review: <none | _review/review-<date>.md#<finding no.>>
+from_verification: <none | <the failing check, e.g. `go test ./internal/quota -run TestLimit`>>
+policy: <ask | auto>
 ---
 
 # Fix: <one-line symptom>
 
 ## Symptom
 
-<!-- The reproduction statement from intake, verbatim: «doing X, expected Y, got Z».
+<!-- The reproduction statement from intake, verbatim (translated to English if given in Ukrainian): «doing X, expected Y, got Z».
      Plus scope: who hits it (one user / all), since when (release, commit, date). -->
 
 ## Root cause

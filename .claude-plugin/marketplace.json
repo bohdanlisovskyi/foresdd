@@ -7,13 +7,13 @@
   },
   "metadata": {
     "description": "Marketplace for foresdd, a Spec-Driven Development (SDD) workflow for Claude Code.",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "foresdd",
       "source": "./",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Spec-Driven Development (SDD) workflow skills and agents for Claude Code.",
       "category": "workflow",
       "tags": [

@@ -65,7 +65,7 @@ After each `Edit` / `Drop` / `Save as Open Question` (NOT `Approve`), append one
  action:      "edit" | "drop" | "save_as_oq",
  before:      "<verbatim wording/option/value before the action>",
  after:       "<verbatim wording after — for save_as_oq this is the OQ-row text incl. owner+due; for drop, null>",
- user_reason: "<the rationale the user gave, verbatim>"}
+ user_reason: "<the rationale the user gave, verbatim; in English translation if given in Ukrainian>"}
 ```
 
 `Approve` decisions stay out of the log — they are the baseline. The log is the **sole** signal the clean-context critic uses to detect upstream-coherence drift caused by user edits. Without it the critic has no input for its F-classes. If the user gives no reason on `Drop` / `Save as OQ`, re-prompt once — verbatim wording matters to the critic.

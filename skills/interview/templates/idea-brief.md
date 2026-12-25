@@ -17,7 +17,8 @@ Explicit None identified / Not established is valid; never pad a section with in
 
 ## 1. Raw idea
 
-<!-- instruction: The owner's actual initial words, verbatim. Preserve the baseline when the
+<!-- instruction: The owner's actual initial words, verbatim. Said in Ukrainian: a faithful, complete
+English translation, ending with the line (Translated from Ukrainian.). Preserve the baseline when the
 direction changes; later accepted changes belong in §7. Never replace it with a polished rewrite. -->
 
 ## 2. Problem

@@ -16,6 +16,8 @@ its own artifact, commits it, and prints the exact command to run next.
 - Recipes:
   [adopt foresdd in an existing repo](#adopt-foresdd-in-an-existing-repo) ·
   [new backend feature](#new-backend-feature) ·
+  [hand the delivery half to agents](#hand-the-delivery-half-to-agents) ·
+  [drive foresdd from an orchestrator](#drive-foresdd-from-an-orchestrator) ·
   [update an existing backend feature](#update-an-existing-backend-feature) ·
   [UI feature](#ui-feature) ·
   [bug fix](#bug-fix) ·
@@ -201,12 +203,13 @@ The defaults work out of the box, so you don't have to configure anything. To re
 
 ```text
 /foresdd:config                 # show current settings, then keep / walk all groups / change one group
-/foresdd:config depth           # jump straight to one group: depth | model | gates | execution | autonomy
+/foresdd:config depth           # jump straight to one group: language | depth | model | gates | execution | autonomy
 ```
 
 You can also state a change in plain words. Changes like these are applied without any questions:
 
 ```text
+/foresdd:config language uk
 /foresdd:config set interview depth to hard
 /foresdd:config turn off the lint gate
 /foresdd:config put the judges on sonnet
@@ -214,7 +217,20 @@ You can also state a change in plain words. Changes like these are applied witho
 /foresdd:config review on auto
 ```
 
-The settings are organised in five groups:
+### Conversation language
+
+foresdd can talk to you in **English or Ukrainian**. The first stage that needs to talk with you asks
+which one and saves the answer as `conversation_language` (`ask`, `en` or `uk`) in the settings
+file. Change it any time with `/foresdd:config language`, or say "switch to Ukrainian" for the
+current session only.
+
+Questions, explanations and summaries follow your choice. **Files, commits and pull requests are
+always in English.** If you answer in Ukrainian, foresdd translates your words, and it shows you the
+exact English text of acceptance criteria and other binding wording before you approve it.
+
+### Setting groups
+
+The other settings are organised in five groups:
 
 | Group | Keys | Default | Main options |
 |---|---|---|---|
@@ -430,6 +446,37 @@ Once `tasks.json` is agreed, one command can carry the feature to a pull request
   question and flags that in the handoff.
 - **Settings:** `deliver` doesn't change your settings. It turns on the auto policies for its own
   run only.
+
+### Drive foresdd from an orchestrator
+
+`deliver` runs the delivery half inside one session. When your own orchestrator (a script, a
+workflow, a CI job) owns the order of tasks, the branch and the push, call the stages one step at a
+time with these flags instead:
+
+```text
+/foresdd:implement order-refunds --task T3                     # one task, then stop
+/foresdd:review order-refunds --policy auto --reviewer-report -  # classify a report you collected
+/foresdd:fix order-refunds --policy auto                       # every open "→ fix" row of the latest review
+/foresdd:fix order-refunds --policy auto --verification -      # or: your failing check output
+/foresdd:ship order-refunds --policy auto --no-push            # changelog + PR text, nothing pushed
+```
+
+| Flag | Skills | What it does |
+|---|---|---|
+| `--task <id>` | `implement` | Runs exactly one task (or its compile-coupled lane) through RED → GREEN → GATE → COMMIT and stops. No questions, no branch, no roadmap edit. Refuses when a dependency isn't `done` or the tree is dirty; reports an already-`done` task as success without changing anything. |
+| `--root <dir>` | `implement`, `review`, `fix`, `ship` | Works on `<dir>` when it is not the working directory: every path, git command and gate command resolves against it. |
+| `--reviewer-report <file\|->` | `review` | You ran the `foresdd:reviewer` agent yourself (for example because the session running `review` has no `Agent` tool) and hand in its report. The record says `reviewer: external`. Under `--policy auto` review fixes nothing: you run `fix` and the next delta review. |
+| `--verification <file\|->` | `fix` | Failing verification output is the bug report. The reproduced failing check is the pin, and it is never edited. |
+| `--no-push` | `ship` | Steps up to the PR text as usual, then no push and no `gh` / `glab` call of any kind. The PR title and body are in the final message. |
+| `repo:` in `tasks.json` | `tasks`, `review` | With a `repos.yaml` (a top-level `repos:` map) at the project root, `tasks` gives every task the repository it belongs to. A review in one repo then traces only the ACs its tasks claim; the rest are `N/A (other repo)`. |
+
+- **How a run ended:** under `--policy auto` or `--task`, the last line of the final message is
+  `SDD-RESULT: done | needs_human | failed — <reason>`. The files on disk (task status, review and
+  fix records) remain the source of truth.
+- **Questions:** none of these runs asks anything. Where a person is needed (a spec change, a task
+  that needs splitting, uncommitted work from an earlier attempt) they stop with `needs_human`.
+- **Never:** no flag lets a run edit a test to make it pass, change an acceptance criterion, merge,
+  or force-push.
 
 ### Update an existing backend feature
 
