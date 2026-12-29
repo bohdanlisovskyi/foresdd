@@ -1,0 +1,19 @@
+/foresdd:specify book-pickup --depth=easy
+
+The idea, in the owner's words: when every copy of a title is lent out, a member can make a
+reservation for the title. When a copy comes back, the librarian puts it on the hold shelf, the
+place behind the desk for copies set aside for a particular member. The member gets a pickup notice,
+a message that says the copy is waiting. From that moment the pickup window runs: the 3 days the
+member has to collect it. If they don't, the copy goes to the next member in line. Size signals: 2 PRs,
+2 days, one new table, no breaking change, the lending code only.
+
+Headless eval run — there is NO interactive user; never call AskUserQuestion. Wherever the skill
+would ask the owner a question, the owner's answer is the option you would mark «(Recommended)»:
+treat it as a real answer and go on; at the ledger review the owner accepts all. Do not turn anything into a question that the skill would
+not ask at this depth, and do not hide one that it would. If a subagent is unavailable, note it.
+
+Finish with the stage-handoff block. Before it, print:
+
+1. the assumptions ledger, in full, as the skill shows it to the owner;
+2. a list headed `Questions asked`: every question you would have put to the owner, with its
+   options and the answer taken; the ledger review counts as one question.

@@ -114,6 +114,8 @@ Every skill has at least one scenario (`--lint` reports any gap). Grouped by pip
 | `specify-brief-reuse` | `/foresdd:specify` keeps the accepted brief, doesn't re-ask discovery questions, and preserves the brief's source limits |
 | `tshirt-size` | `/foresdd:tshirt-size` writes one-token `.size` and `.route` files and hands off (utility variant) |
 | `clarify-judgment-sonnet` | `/foresdd:clarify` with `judgment_model: sonnet` reads and honours the setting, runs the sweep on the sonnet tier, and never claims opus. *Limitation:* covers the configuration path only, not the missing-entitlement fallback |
+| `clarify-open-question-due` | `/foresdd:clarify` at depth easy on a spec whose §8 holds one question due before `design` and one due before `tasks`:<br>• puts the first to the owner, writes the answer into the spec and removes the row<br>• leaves the second row as it is and says that it stays open |
+| `specify-easy-glossary-drafts` | `/foresdd:specify` at depth easy with new domain terms explained by the idea and the code:<br>• drafts their definitions into `CONTEXT.md` without asking, and shows each in the assumptions ledger, not in §8.1<br>• still asks about the one term the root glossary defines in another sense |
 | `plan-tests-gate-refusal` | `/foresdd:plan-tests` with `.size` + `.route` but **no spec.md** refuses and points at `specify`. It writes no test-plan.md and no spec.md stub, and makes no commit |
 
 ### Design
