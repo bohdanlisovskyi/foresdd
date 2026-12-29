@@ -6,7 +6,7 @@ Read [`../../allocations/socratic-loop.md`](../../allocations/socratic-loop.md) 
 
 **Progress.** Use the shared marker on every question (`§5 Acceptance criteria · decision 3/9 · section 2 of 4`; chip `§5 · 3/9`) — the four walked sections are §4, §5, §6, §7, so «section i of 4». Open the phase with the `▸ specify 6/7 · Validate §4–§7` banner and, before the walk starts, one line with the decision counts per section («§4 5 US · §5 11 AC · §6 3 NFR · §7 3 KPI — walking in that order»).
 
-**Assumptions ledger → §8.1 (easy).** Run the shared ledger review once, after §7 and before the pass summary. Accepted entries are written to §8.1 Assumptions with their A-ids and risk tag; a vetoed or walked entry resolves as a normal decision in its section and never lands in §8.1. Ledger entries made earlier in the run (size/route in step 1c, the approach in step 3, deep-dive defaults) join the same review — one review per run, not one per phase.
+**Assumptions ledger → §8.1 (easy).** Run the shared ledger review once, after §7 and before the pass summary. Accepted entries are written to §8.1 Assumptions with their A-ids and risk tag; a vetoed or walked entry resolves as a normal decision in its section and never lands in §8.1. Ledger entries made earlier in the run (size/route in step 1c, the approach in step 3, deep-dive defaults, the glossary definitions drafted at easy) join the same review — one review per run, not one per phase. An accepted definition is **not** copied to §8.1: `CONTEXT.md` already holds it. A vetoed or walked one is asked per `glossary` Add step 5, then the entry and any spec wording that relied on it are corrected.
 
 ## Sections walked (in order)
 

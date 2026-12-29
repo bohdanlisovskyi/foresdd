@@ -234,7 +234,7 @@ The other settings are organised in five groups:
 
 | Group | Keys | Default | Main options |
 |---|---|---|---|
-| **Interview depth** | `interview_depth` | `medium` | `easy` asks only what it can't infer and lists its assumptions for you to veto. `hard` walks every decision. Each feature records its depth in `.depth`. To override for one run, pass `--depth=` or say "deeper" / "faster" |
+| **Interview depth** | `interview_depth` | `medium` | `easy` asks only what it can't infer and lists its assumptions, new glossary definitions included, for you to veto. `hard` walks every decision. Each feature records its depth in `.depth`. To override for one run, pass `--depth=` or say "deeper" / "faster" |
 | **Model tier** | `judgment_model`, `model_<role>`, `effort_<role>` | judges on opus, executors on sonnet, effort raised automatically on L/XL | "Everything on sonnet" (for accounts without Opus) · "Inherit the session model" · "Judges on fable" |
 | **Tests and gates** | `tdd`, `stop_on_red`, `max_red_retries`, `gate_lint`, `gate_vet`, `require_integration` | TDD on, stop on red after 3 retries, lint + vet on, integration `auto` (runs when Docker answers) | "Don't stop on red" · "Light gates" (unit tests only) · "No TDD" |
 | **Execution and commits** | `team_mode`, `workflow_mode`, `max_parallel_agents`, `isolation`, `auto_commit`, `branch_strategy` | the engine picks sequential or parallel from the task graph · up to 3 agents, each in its own git worktree · a commit per task on a feature branch | "Agent team" · "Strictly sequential, one stream" · "Leave commits to me" (`auto_commit: off` prints the commit commands instead) |

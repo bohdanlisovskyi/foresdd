@@ -84,11 +84,23 @@ An add request for a term that already exists turns into an edit offer (Add step
    Batch: run the check for every term first, then pack the conflict questions like step 5 (≤4 per call).
 4. **Bootstrap (lazy).** `test -f <target>`. Missing → copy [`./templates/CONTEXT.md`](./templates/CONTEXT.md) to `<target>`, fill the `# Domain Context — …` heading with the slug (or the repo name for root), and **delete the template's placeholder bullets** (`- <term> — …`, `- <invariant …>`, `- <out-of-scope …>`). Present → read it.
 5. **Ask the definition and the NOT-reference — packed, up to 4 questions per call.** Each term needs two answers: «Define `<term>` in this domain, in one sentence» and «Which concept does `<term>` get confused with, so a future reader doesn't mix them up?» (`None` is a valid answer). The two questions for a term **always ride in the same call**, so one `AskUserQuestion` call covers **two terms**. One term = one call; four terms = two calls, never eight. Offer interview/brainstorm phrasings as the options when available. When there are none, the user types the definition through «Other». For the NOT-reference, offer the plausible homonyms you can see in the spec or the existing glossary, plus `None`. Sessions without `AskUserQuestion`: one numbered plain-text message holding the same questions for up to four terms, then stop and wait for one reply.
+   **Called by `specify` at depth `easy`** → draft instead of asking, per «Drafting at easy» below.
    *Packing questions is not deferring capture.* `specify` and `clarify` still call this skill the moment a term surfaces. Packing only applies to terms that are already waiting together (a `pending_glossary_terms` batch, or «add tenant, seat and plan»).
 6. **Compose one line per term** in the entry format.
 7. **Append under `## Glossary`.** Insert each line in `## Glossary` (alphabetical if the section is already sorted, else at the end). Never rewrite an existing entry in this mode.
 8. **Prune empty H2s — only the ones this run created.** On a fresh bootstrap, delete `## Invariants` / `## Out of scope` if they hold no real content. Only `## Glossary` is mandatory. Never delete a heading the user already had. (A genuine invariant or out-of-scope note goes in its section, never as implementation detail.)
 9. → **Finish** (below).
+
+### Drafting at easy — only when `specify` calls at depth `easy`
+
+At `easy` the user reviews defaults in one go instead of answering two questions per term. Steps 1–4 and 6–8 run as usual; step 5 changes:
+
+- **Draft the definition** from what is already known: the idea in the user's words, their answers in this run, the other glossary entries, and the code that uses the term. Add the NOT-reference when you can see a real homonym, else leave it out.
+- **Write the entry now** and add one ledger entry per term: `- A<n> · low · <term> = «<definition>» — because <where it comes from>`. The tag is `high` only when you filled in a rule that an AC tests (a time limit, who counts as a member); a rule the user stated stays `low`, so the review doesn't ask it again. The caller's assumptions review shows every drafted line in full; accepting it there is the confirmation this skill needs.
+- **Still ask, right away,** when step 3 finds the term defined in a different sense, or when two plausible meanings would lead to different acceptance criteria. Ask only about that term.
+- **Vetoed or walked** in the review → ask step 5's two questions for that term and replace the drafted line. No separate Edit-mode confirm: the entry is from this run.
+
+At `medium` and `hard`, in a standalone call, and from `clarify`, nothing changes: every definition is asked.
 
 ### Edit mode — always before → after, always confirmed
 
@@ -126,7 +138,7 @@ An add request for a term that already exists turns into an edit offer (Add step
 
 - **Glossary as spec or scratch pad.** Implementation detail («counter stored with a 1-minute TTL») belongs in the SAD/ADR, not here.
 - **Empty H2 «for completeness».** A heading with no bullets that this run created — prune it.
-- **Silent edits.** Adding a term without confirming the definition, or changing an entry without showing before → after. The author must control the glossary.
+- **Silent edits.** Adding a term without confirming the definition (at `easy`, the caller's assumptions review is that confirmation; a drafted term missing from it is a silent edit), or changing an entry without showing before → after. The author must control the glossary.
 - **Writing during a lookup.** «What is X?» is answered from the files. Nothing changes unless the user picks `Add it now`.
 - **Deferring capture.** «I'll add them later» loses the term. Capture it when it surfaces. Packing questions for terms that are already waiting together is fine; holding terms back to build a batch is not.
 - **One call per question in a batch.** Two terms per call (definition + NOT-reference each), up to four questions.
