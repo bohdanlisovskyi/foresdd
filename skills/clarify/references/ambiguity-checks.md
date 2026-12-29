@@ -4,7 +4,7 @@ The `clarify` skill dispatches the clean-context subagent (step 2, in the backgr
 
 ## The eight ambiguity classes
 
-Priority for the step-3 overview (highest-impact first): **conflicting-requirement > under-specified-AC > unmeasured-NFR > undefined-term > missing-actor > scope-creep > vague-term > unstated-assumption.**
+Priority for the step-3 overview (highest-impact first): **open-question (below) > conflicting-requirement > under-specified-AC > unmeasured-NFR > undefined-term > missing-actor > scope-creep > vague-term > unstated-assumption.**
 
 ### 1. vague-term
 - **Spot it:** an unquantified qualitative word in a goal, AC, or NFR — «fast», «scalable», «user-friendly», «soon», «most», «handles load», «secure enough». No number, no named threshold.
@@ -37,6 +37,11 @@ Priority for the step-3 overview (highest-impact first): **conflicting-requireme
 ### 8. scope-creep
 - **Spot it:** an AC, goal, or open question that quietly exceeds the feature's declared size — a second subsystem, an extra integration, a "while we're here" capability the §3 non-goals don't fence off. Two engineers would disagree on whether it's in.
 - **Resolve it:** ask in-or-out. In → it must trace to a §2 goal (and may warrant re-running `tshirt-size`). Out → add an explicit §3 non-goal so it stops resurfacing. Never silently in.
+
+## Not an ambiguity, but on the same list: open-question
+
+- **Spot it:** an unchecked §8 row from before this run whose due is `design` or earlier, or a date that is today or past. The skill reads these from §8 itself; the subagent doesn't look for them.
+- **Resolve it:** always ask, at every depth. Offer the plausible answers («Default now» among them) and **Keep it open**. An answer goes into the native section (an AC, a §6 target, a §3 non-goal) and the row leaves §8. A row due later is only listed under the overview.
 
 ## A finding is closed two ways (mirror of the shared 4-state machine)
 
